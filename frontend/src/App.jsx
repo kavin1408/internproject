@@ -3316,6 +3316,7 @@ export default function App() {
             className={`${mobileMenuOpen ? "block" : "hidden"} lg:block p-4 border-t border-slate-200 bg-slate-50/70 space-y-3`}
           >
             <div className="text-xs">
+              <p className="text-[11px] text-slate-400 mb-0.5">Signed in as</p>
               <p className="font-semibold text-slate-900 truncate">
                 {user.username}
                 <span className={roleBadge}>{user.role}</span>
