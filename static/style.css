@@ -1,0 +1,407 @@
+/* Basic page reset and font */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background-color: #f4f6f8;
+    color: #222;
+    line-height: 1.5;
+    padding: 30px 15px;
+}
+
+/* Main containers */
+.container {
+    max-width: 900px;
+    margin: 0 auto;
+    background-color: #ffffff;
+    padding: 25px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.form-container {
+    max-width: 550px;
+}
+
+.login-container {
+    max-width: 400px;
+    margin: 60px auto;
+    background-color: #ffffff;
+    padding: 30px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.login-container h1 {
+    text-align: center;
+    margin-bottom: 20px;
+    font-size: 24px;
+}
+
+/* Header section */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.header h1 {
+    font-size: 22px;
+}
+
+.user-info {
+    font-size: 14px;
+    color: #555;
+    margin-top: 4px;
+}
+
+.role-badge {
+    display: inline-block;
+    background-color: #e8f0fe;
+    color: #1967d2;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: bold;
+    margin-left: 6px;
+}
+
+/* Search bar and add button row */
+.toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.search-form {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex: 1;
+}
+
+.search-form input {
+    padding: 8px 12px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    width: 260px;
+    max-width: 100%;
+    font-size: 14px;
+}
+
+/* Table styles */
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+th {
+    background-color: #f8f9fa;
+    font-weight: bold;
+    color: #333;
+}
+
+tbody tr:hover {
+    background-color: #f9fbfd;
+}
+
+.actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.inline-form {
+    display: inline;
+}
+
+.empty-message {
+    text-align: center;
+    color: #777;
+    padding: 24px;
+}
+
+.muted {
+    color: #777;
+    font-size: 13px;
+}
+
+/* Form styles */
+.form-group {
+    margin-bottom: 16px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 14px;
+}
+
+.form-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+/* Buttons */
+.btn {
+    display: inline-block;
+    padding: 8px 14px;
+    border: none;
+    border-radius: 4px;
+    font-size: 14px;
+    text-decoration: none;
+    cursor: pointer;
+    text-align: center;
+}
+
+.btn-full {
+    width: 100%;
+    padding: 10px;
+}
+
+.btn-primary {
+    background-color: #2563eb;
+    color: #ffffff;
+}
+
+.btn-primary:hover {
+    background-color: #1d4ed8;
+}
+
+.btn-secondary {
+    background-color: #e5e7eb;
+    color: #222222;
+}
+
+.btn-secondary:hover {
+    background-color: #d1d5db;
+}
+
+.btn-edit {
+    background-color: #f59e0b;
+    color: #ffffff;
+    padding: 5px 10px;
+    font-size: 13px;
+}
+
+.btn-edit:hover {
+    background-color: #d97706;
+}
+
+.btn-delete {
+    background-color: #dc2626;
+    color: #ffffff;
+    padding: 5px 10px;
+    font-size: 13px;
+}
+
+.btn-delete:hover {
+    background-color: #b91c1c;
+}
+
+.btn-logout {
+    background-color: #4b5563;
+    color: #ffffff;
+}
+
+.btn-logout:hover {
+    background-color: #374151;
+}
+
+.btn-link {
+    background: none;
+    color: #2563eb;
+    padding: 6px 8px;
+}
+
+/* Alerts and demo login box */
+.error-message {
+    background-color: #fee2e2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+    padding: 10px;
+    border-radius: 4px;
+    margin-bottom: 16px;
+    font-size: 14px;
+}
+
+.info-message {
+    background-color: #dbeafe;
+    color: #1e40af;
+    border: 1px solid #bfdbfe;
+    padding: 10px;
+    border-radius: 4px;
+    margin-bottom: 16px;
+    font-size: 14px;
+}
+
+.demo-accounts {
+    margin-top: 20px;
+    padding: 12px;
+    background-color: #f8f9fa;
+    border: 1px solid #e0e0e0;
+    border-radius: 4px;
+    font-size: 13px;
+    color: #444;
+}
+
+.demo-accounts ul {
+    margin-top: 6px;
+    padding-left: 18px;
+}
+
+.header-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+/* JWT inspector box and table */
+.jwt-box {
+    background-color: #f8f9fa;
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+    padding: 16px;
+    margin-bottom: 24px;
+}
+
+.jwt-box h2 {
+    font-size: 18px;
+    margin-bottom: 10px;
+}
+
+.jwt-raw {
+    font-size: 13px;
+    word-break: break-all;
+    margin-bottom: 12px;
+}
+
+.jwt-keys-grid {
+    display: flex;
+    gap: 32px;
+    flex-wrap: wrap;
+}
+
+.jwt-keys-grid h3 {
+    font-size: 14px;
+    margin-bottom: 6px;
+}
+
+.jwt-keys-grid ul {
+    padding-left: 18px;
+    font-size: 13px;
+}
+
+.section-title {
+    font-size: 18px;
+    margin-bottom: 12px;
+}
+
+.token-cell {
+    max-width: 240px;
+    word-break: break-all;
+    font-size: 12px;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.status-active {
+    background-color: #dcfce7;
+    color: #166534;
+}
+
+.status-expired {
+    background-color: #fee2e2;
+    color: #b91c1c;
+}
+
+.status-logged-out {
+    background-color: #e5e7eb;
+    color: #374151;
+}
+
+/* Bulk query controls */
+.toolbar-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.bulk-bar {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+    background-color: #f8f9fa;
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+    padding: 10px 12px;
+    margin-bottom: 16px;
+}
+
+.bulk-label {
+    font-size: 14px;
+    font-weight: bold;
+    color: #333;
+}
+
+.bulk-bar input {
+    padding: 6px 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    width: 130px;
+    font-size: 13px;
+}
+
+.checkbox-col {
+    width: 60px;
+    text-align: center;
+}
+
+.form-group textarea {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 14px;
+    font-family: monospace;
+    resize: vertical;
+}
+
+.helper-text {
+    font-size: 14px;
+    color: #555;
+    margin-bottom: 14px;
+}

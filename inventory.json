@@ -1,0 +1,38 @@
+[
+  {
+    "id": "INV-1001",
+    "name": "Wireless Ergonomic Mouse",
+    "price": 29.99,
+    "quantity": 42
+  },
+  {
+    "id": "INV-1002",
+    "name": "Mechanical Keyboard (TKL)",
+    "price": 89.5,
+    "quantity": 18
+  },
+  {
+    "id": "INV-1003",
+    "name": "27-inch 4K IPS Monitor",
+    "price": 349.0,
+    "quantity": 7
+  },
+  {
+    "id": "INV-1004",
+    "name": "USB-C Multiport Hub",
+    "price": 45.0,
+    "quantity": 25
+  },
+  {
+    "id": "INV-1005",
+    "name": "Noise-Cancelling Headset",
+    "price": 129.95,
+    "quantity": 4
+  },
+  {
+    "id": "INV-1006",
+    "name": "Laptop Aluminum Stand",
+    "price": 34.75,
+    "quantity": 15
+  }
+]

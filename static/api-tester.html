@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>API Testing Lab — Inventory Management</title>
+  <link rel="stylesheet" href="/static/css/api-tester.css" />
+</head>
+<body>
+  <main class="container">
+    <header class="page-header">
+      <div>
+        <h1>Inventory API Testing Lab</h1>
+        <p class="subtitle">
+          Test HTTP methods (GET, POST, PUT, PATCH, DELETE), headers, query params, JSON/XML, and binary file buffers.
+        </p>
+      </div>
+      <div class="header-actions">
+        <span id="sessionBadge" class="badge badge-neutral">Checking session...</span>
+        <a href="/" class="btn btn-secondary">← Back to Dashboard</a>
+      </div>
+    </header>
+
+    <!-- Quick Preset Examples -->
+    <section class="card">
+      <h2>1. Quick API Presets</h2>
+      <p class="hint">Click any preset to pre-fill Method, URL, Headers, and Payload:</p>
+      <div class="preset-grid">
+        <button type="button" class="btn preset-btn" data-preset="get_all">GET All Items (JSON)</button>
+        <button type="button" class="btn preset-btn" data-preset="get_xml">GET All Items (XML)</button>
+        <button type="button" class="btn preset-btn" data-preset="get_name">GET ?name=mouse</button>
+        <button type="button" class="btn preset-btn" data-preset="get_filter">GET ?price=25.99&amp;quantity=15</button>
+        <button type="button" class="btn preset-btn" data-preset="get_one">GET /api/items/1</button>
+        <button type="button" class="btn preset-btn" data-preset="post_item">POST New Item (201)</button>
+        <button type="button" class="btn preset-btn" data-preset="put_item">PUT Full Update (Admin)</button>
+        <button type="button" class="btn preset-btn" data-preset="patch_item">PATCH Partial Update (Admin)</button>
+        <button type="button" class="btn preset-btn" data-preset="delete_item">DELETE Item (Admin)</button>
+        <button type="button" class="btn preset-btn" data-preset="login_admin">POST /api/login (Set-Cookie)</button>
+        <button type="button" class="btn preset-btn" data-preset="logout">POST /api/logout</button>
+      </div>
+    </section>
+
+    <div class="two-col">
+      <!-- Left: Request Builder -->
+      <section class="card">
+        <h2>2. Build API Request</h2>
+        <form id="apiForm" class="stack">
+          <div class="row">
+            <div class="field small">
+              <label for="methodSelect">Method</label>
+              <select id="methodSelect">
+                <option value="GET">GET</option>
+                <option value="POST">POST</option>
+                <option value="PUT">PUT</option>
+                <option value="PATCH">PATCH</option>
+                <option value="DELETE">DELETE</option>
+              </select>
+            </div>
+            <div class="field grow">
+              <label for="urlInput">Request URL</label>
+              <input id="urlInput" type="text" value="/api/items" required />
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="field grow">
+              <label for="acceptSelect">Accept Header (Response Format)</label>
+              <select id="acceptSelect">
+                <option value="application/json">application/json (Default)</option>
+                <option value="application/xml">application/xml (XML)</option>
+              </select>
+            </div>
+            <div class="field grow">
+              <label for="contentTypeInput">Content-Type Header</label>
+              <input id="contentTypeInput" type="text" value="application/json" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="authInput">Authorization Header (Optional — leave blank to use HTTP-only Cookie)</label>
+            <input id="authInput" type="text" placeholder="Bearer &lt;paste-jwt-token-here&gt;" />
+          </div>
+
+          <div class="field">
+            <label for="payloadInput">Request Payload (JSON for POST, PUT, PATCH)</label>
+            <textarea id="payloadInput" rows="7" placeholder='{"name": "Monitor", "price": 199.99, "quantity": 5}'></textarea>
+          </div>
+
+          <div class="row">
+            <button type="submit" id="sendBtn" class="btn btn-primary">Send API Request</button>
+            <button type="button" id="clearOutputBtn" class="btn btn-secondary">Clear Output</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Right: Request & Response Inspector -->
+      <section class="card">
+        <div class="inspector-top">
+          <h2>3. Request &amp; Response Inspector</h2>
+          <span id="statusBadge" class="badge badge-neutral">No request sent yet</span>
+        </div>
+
+        <div class="meta-grid">
+          <div>
+            <span class="meta-label">Method</span>
+            <code id="outMethod">—</code>
+          </div>
+          <div>
+            <span class="meta-label">Request URL</span>
+            <code id="outUrl">—</code>
+          </div>
+          <div>
+            <span class="meta-label">HTTP Status</span>
+            <code id="outStatus">—</code>
+          </div>
+        </div>
+
+        <div class="block">
+          <h3>Request Headers Sent</h3>
+          <pre id="outReqHeaders">{}</pre>
+        </div>
+
+        <div class="block">
+          <h3>Request Payload Sent</h3>
+          <pre id="outReqPayload">(none)</pre>
+        </div>
+
+        <div class="block">
+          <h3>Response Headers</h3>
+          <pre id="outResHeaders">{}</pre>
+        </div>
+
+        <div class="block">
+          <h3>Response Body</h3>
+          <pre id="outResBody">Click "Send API Request" to inspect the response.</pre>
+        </div>
+      </section>
+    </div>
+
+    <!-- Section 4: File Buffer Upload Demo -->
+    <section class="card">
+      <h2>4. File Buffer Upload Demo (<code>POST /api/upload</code>)</h2>
+      <p class="hint">
+        Uploads an image file (<code>.png</code>, <code>.jpg</code>, <code>.jpeg</code>, <code>.gif</code>, <code>.webp</code>, max 2 MB).
+        The Python server reads the upload as a binary <code>bytes</code> buffer and writes it to the local <code>uploads/</code> folder.
+      </p>
+
+      <form id="uploadForm" class="row align-end">
+        <div class="field grow">
+          <label for="imageFileInput">Choose Item Image</label>
+          <input id="imageFileInput" type="file" accept=".png,.jpg,.jpeg,.gif,.webp,image/*" />
+        </div>
+        <button type="submit" class="btn btn-primary">Upload Image Buffer</button>
+      </form>
+
+      <div class="two-col upload-results">
+        <div class="block">
+          <h3>Upload Request &amp; JSON Response <span id="uploadStatusBadge" class="badge badge-neutral">Idle</span></h3>
+          <pre id="uploadResultBox">Select an image and click "Upload Image Buffer".</pre>
+        </div>
+        <div class="block">
+          <h3>Uploaded Image Preview</h3>
+          <div id="uploadPreviewBox" class="preview-box">
+            <span class="hint">No image uploaded in this session yet.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/js/api-tester.js"></script>
+</body>
+</html>
