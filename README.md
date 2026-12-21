@@ -22,3 +22,11 @@ Full-stack web application combining a Python Monolith (`http.server` + RFC 6455
 cd frontend
 npm run build
 ```
+
+## Quick Health Endpoints
+
+- Frontend UI: `http://localhost:5173/`
+- Main Monolith Health: `http://127.0.0.1:5000/api/health`
+- Notification Microservice Health: `http://127.0.0.1:8001/health`
+- Cron Worker Health: `http://127.0.0.1:8002/health`
+

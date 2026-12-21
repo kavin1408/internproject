@@ -2018,5 +2018,22 @@ def test_dashboard_summary_and_notifications_proxy(client, fake_db, monkeypatch)
     assert notifs.get_json()["data"]["unread_count"] == 1
 
 
+def test_health_contract_and_settings_validation(client, fake_db):
+    health = client.get("/api/health")
+    assert health.status_code == 200
+    payload = health.get_json()
+    assert payload["service"] == "main-monolith"
+    assert payload["database_connected"] is True
+    assert payload["items_count"] == 3
+    assert isinstance(payload["uptime_seconds"], (int, float))
+
+    assert client.post("/api/login", json={"username": "admin", "password": "admin123"}).status_code == 200
+    bad_low = client.put("/api/settings", json={"low_stock_threshold": 0})
+    assert bad_low.status_code == 400
+    bad_high = client.put("/api/settings", json={"low_stock_threshold": 2000})
+    assert bad_high.status_code == 400
+
+
+
 
 
