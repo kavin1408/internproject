@@ -1976,4 +1976,47 @@ def test_architecture_endpoints_and_admin_rbac(client, fake_db, monkeypatch):
     assert toggled.get_json()["data"]["enabled"] is False
 
 
+def test_dashboard_summary_and_notifications_proxy(client, fake_db, monkeypatch):
+    assert client.post("/api/login", json={"username": "admin", "password": "admin123"}).status_code == 200
+
+    def fake_internal(base_url, path, method="GET", payload=None, timeout=4.0):
+        if path.startswith("/health"):
+            return True, 200, {"status": "healthy", "unread_alerts": 1, "total_alerts": 2}, "", 3
+        if path.startswith("/jobs"):
+            return (
+                True,
+                200,
+                {
+                    "scheduler_running": True,
+                    "jobs": [{"id": "low_stock_monitor", "enabled": True}],
+                    "latest_report": None,
+                },
+                "",
+                4,
+            )
+        if path.startswith("/alerts"):
+            return (
+                True,
+                200,
+                {"alerts": [{"id": 1, "item_name": "Mechanical Keyboard", "quantity": 8, "is_read": False}], "unread_count": 1, "total": 1},
+                "",
+                3,
+            )
+        return False, 404, {}, "Not mocked", 1
+
+    monkeypatch.setattr(inventory_app, "call_internal_service", fake_internal)
+
+    dash = client.get("/api/dashboard/summary")
+    assert dash.status_code == 200
+    dash_data = dash.get_json()["data"]
+    assert dash_data["inventory"]["total_items"] == 3
+    assert dash_data["notification_service"]["unread_alerts"] == 1
+    assert dash_data["cron_worker"]["enabled_jobs"] == 1
+
+    notifs = client.get("/api/notifications")
+    assert notifs.status_code == 200
+    assert notifs.get_json()["data"]["unread_count"] == 1
+
+
+
 

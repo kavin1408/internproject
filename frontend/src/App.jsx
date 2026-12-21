@@ -2250,10 +2250,9 @@ export default function App() {
   if (!user) {
     const requestedChat = view === "group_chat";
     const authNavTabClass = (active) =>
-      `flex-1 text-center px-3 py-2 rounded-lg text-xs font-semibold transition cursor-pointer ${
-        active
-          ? "bg-blue-600 text-white shadow-xs"
-          : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+      `flex-1 text-center px-3 py-2 rounded-lg text-xs font-semibold transition cursor-pointer ${active
+        ? "bg-blue-600 text-white shadow-xs"
+        : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
       }`;
 
     return (
@@ -2314,11 +2313,10 @@ export default function App() {
                   setError("");
                   setMessage("");
                 }}
-                className={`py-2 rounded-lg text-xs font-semibold transition cursor-pointer ${
-                  authMode === "login"
+                className={`py-2 rounded-lg text-xs font-semibold transition cursor-pointer ${authMode === "login"
                     ? "bg-white text-slate-900 shadow-xs"
                     : "text-slate-600 hover:text-slate-900"
-                }`}
+                  }`}
               >
                 Sign In
               </button>
@@ -2332,11 +2330,10 @@ export default function App() {
                   setRegisterEmail("");
                   setPassword("");
                 }}
-                className={`py-2 rounded-lg text-xs font-semibold transition cursor-pointer ${
-                  authMode === "register"
+                className={`py-2 rounded-lg text-xs font-semibold transition cursor-pointer ${authMode === "register"
                     ? "bg-white text-slate-900 shadow-xs"
                     : "text-slate-600 hover:text-slate-900"
-                }`}
+                  }`}
               >
                 Create Account
               </button>
@@ -2663,15 +2660,14 @@ export default function App() {
           {steps.map((step, idx) => (
             <div key={step.title} className="relative flex items-stretch">
               <div
-                className={`w-full p-3.5 rounded-xl border text-left shadow-2xs flex flex-col justify-between ${
-                  step.tone === "blue"
+                className={`w-full p-3.5 rounded-xl border text-left shadow-2xs flex flex-col justify-between ${step.tone === "blue"
                     ? "bg-blue-50/90 border-blue-200 text-blue-950"
                     : step.tone === "emerald"
                       ? "bg-emerald-50/90 border-emerald-200 text-emerald-950"
                       : step.tone === "amber"
                         ? "bg-amber-50/90 border-amber-200 text-amber-950"
                         : "bg-white border-slate-200 text-slate-900"
-                }`}
+                  }`}
               >
                 <div className="flex items-center justify-between gap-2 mb-1.5">
                   <span className="text-[10px] font-mono font-bold uppercase tracking-wider opacity-65">
@@ -3105,17 +3101,15 @@ export default function App() {
 
   function renderWorkspaceShell(title, contentNode, subtitle = "", headerRight = null) {
     const navBtnClass = (active) =>
-      `w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-sm font-medium transition cursor-pointer ${
-        active
-          ? "bg-blue-600 text-white shadow-xs"
-          : "text-slate-700 hover:bg-slate-100 hover:text-slate-900"
+      `w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-sm font-medium transition cursor-pointer ${active
+        ? "bg-blue-600 text-white shadow-xs"
+        : "text-slate-700 hover:bg-slate-100 hover:text-slate-900"
       }`;
 
     const subNavClass = (active) =>
-      `w-full flex items-center justify-between gap-2 pl-8 pr-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer ${
-        active
-          ? "bg-blue-50 text-blue-700 border border-blue-200"
-          : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+      `w-full flex items-center justify-between gap-2 pl-8 pr-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer ${active
+        ? "bg-blue-50 text-blue-700 border border-blue-200"
+        : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
       }`;
 
     const unreadCount = Number(notificationsData?.unread_count || 0);
@@ -3138,6 +3132,10 @@ export default function App() {
                 <p className="text-[11px] text-slate-500">
                   Monolith • Microservices • Cron
                 </p>
+                <span className="mt-1.5 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[10px] font-semibold text-emerald-700">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
+                  Role: {user.role}
+                </span>
               </div>
               <button
                 type="button"
@@ -3196,11 +3194,10 @@ export default function App() {
                       type="button"
                       onClick={() => setArchMenuOpen((prev) => !prev)}
                       aria-expanded={archMenuOpen}
-                      className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-sm font-medium transition cursor-pointer ${
-                        isArchView
+                      className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-sm font-medium transition cursor-pointer ${isArchView
                           ? "bg-slate-100 text-slate-900"
                           : "text-slate-700 hover:bg-slate-100 hover:text-slate-900"
-                      }`}
+                        }`}
                     >
                       <span>Architecture</span>
                       <span className="text-xs text-slate-500">
@@ -3254,11 +3251,10 @@ export default function App() {
                     <span>Notifications</span>
                     {unreadCount > 0 && (
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
-                          view === "notifications"
+                        className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${view === "notifications"
                             ? "bg-white text-blue-700"
                             : "bg-red-100 text-red-700"
-                        }`}
+                          }`}
                       >
                         {unreadCount}
                       </span>
@@ -3367,394 +3363,394 @@ export default function App() {
       "PDF Data Extractor",
       <>
 
-          {/* Validation Rules Info */}
-          <div className="mb-5 p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
-            <div>
-              <strong className="text-slate-800">Validation Rules:</strong>{" "}
-              <code>.pdf</code> extension • <code>application/pdf</code> MIME type • Valid <code>%PDF-</code> signature • Max size <strong>5 MB</strong>
-            </div>
+        {/* Validation Rules Info */}
+        <div className="mb-5 p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+          <div>
+            <strong className="text-slate-800">Validation Rules:</strong>{" "}
+            <code>.pdf</code> extension • <code>application/pdf</code> MIME type • Valid <code>%PDF-</code> signature • Max size <strong>5 MB</strong>
+          </div>
+          {(pdfFile || pdfResult) && (
+            <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium">
+              Active: {pdfFile ? pdfFile.name : pdfResult.filename} (
+              {formatFileSize(pdfFile ? pdfFile.size : pdfResult.size_bytes)})
+            </span>
+          )}
+        </div>
+
+        {pdfError && (
+          <div className={errorBox}>
+            <span>{pdfError}</span>
+            <button
+              type="button"
+              onClick={() => setPdfError("")}
+              className="text-red-500 hover:text-red-800 font-bold cursor-pointer"
+              aria-label="Dismiss PDF error"
+            >
+              ×
+            </button>
+          </div>
+        )}
+
+        {pdfWarning && (
+          <div className="gsap-alert mb-4 p-3 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 text-sm flex items-center justify-between gap-2">
+            <span>
+              <strong>Warning:</strong> {pdfWarning}
+            </span>
+            <button
+              type="button"
+              onClick={() => setPdfWarning("")}
+              className="text-amber-700 hover:text-amber-950 font-bold cursor-pointer"
+              aria-label="Dismiss PDF warning"
+            >
+              ×
+            </button>
+          </div>
+        )}
+
+        {/* Uploader + Uploaded PDFs History beside each other */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-6">
+          <div>
+            <label
+              htmlFor="pdf-upload-input"
+              onDragOver={(e) => {
+                e.preventDefault();
+                setIsDraggingPdf(true);
+              }}
+              onDragLeave={() => setIsDraggingPdf(false)}
+              onDrop={handlePdfDrop}
+              className={`block p-6 border-2 border-dashed rounded-xl text-center transition cursor-pointer ${isDraggingPdf
+                ? "border-blue-500 bg-blue-50"
+                : "border-slate-300 bg-slate-50/60 hover:border-blue-400 hover:bg-slate-50"
+                }`}
+            >
+              <p className="text-sm font-semibold text-slate-800">
+                {pdfFile
+                  ? `${pdfFile.name} (${formatFileSize(pdfFile.size)})`
+                  : "Drag & drop a PDF file here, or click to browse"}
+              </p>
+              <p className="text-xs text-slate-500 mt-1">
+                Standard PDF up to 5 MB — previews live and extracts text, metadata &amp; key-value pairs
+              </p>
+              <input
+                id="pdf-upload-input"
+                type="file"
+                accept=".pdf,application/pdf"
+                className="hidden"
+                onChange={(e) => {
+                  const chosen = e.target.files?.[0];
+                  if (chosen) handlePdfSelect(chosen);
+                  e.target.value = "";
+                }}
+              />
+            </label>
+
             {(pdfFile || pdfResult) && (
-              <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium">
-                Active: {pdfFile ? pdfFile.name : pdfResult.filename} (
-                {formatFileSize(pdfFile ? pdfFile.size : pdfResult.size_bytes)})
-              </span>
+              <div className="flex flex-wrap items-center gap-2 mt-3">
+                {pdfFile && (
+                  <button
+                    type="button"
+                    className={btnPrimary}
+                    disabled={isExtractingPdf}
+                    onClick={() => extractPdfData(pdfFile)}
+                  >
+                    {isExtractingPdf ? "Extracting..." : "Re-extract PDF Data"}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className={btnSecondary}
+                  onClick={clearPdfExtractor}
+                >
+                  Clear Selection
+                </button>
+              </div>
             )}
           </div>
 
-          {pdfError && (
-            <div className={errorBox}>
-              <span>{pdfError}</span>
+          {/* Uploaded PDFs History */}
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 flex flex-col">
+            <div className="flex items-center justify-between gap-2 mb-2.5">
+              <h2 className="text-sm font-semibold text-slate-800">
+                Uploaded PDFs ({pdfHistory.length})
+              </h2>
               <button
                 type="button"
-                onClick={() => setPdfError("")}
-                className="text-red-500 hover:text-red-800 font-bold cursor-pointer"
-                aria-label="Dismiss PDF error"
+                onClick={loadPdfHistory}
+                disabled={isLoadingPdfHistory}
+                className="text-xs font-medium text-blue-600 hover:underline cursor-pointer disabled:opacity-50"
               >
-                ×
+                {isLoadingPdfHistory ? "Refreshing..." : "Refresh"}
               </button>
             </div>
-          )}
-
-          {pdfWarning && (
-            <div className="gsap-alert mb-4 p-3 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 text-sm flex items-center justify-between gap-2">
-              <span>
-                <strong>Warning:</strong> {pdfWarning}
-              </span>
-              <button
-                type="button"
-                onClick={() => setPdfWarning("")}
-                className="text-amber-700 hover:text-amber-950 font-bold cursor-pointer"
-                aria-label="Dismiss PDF warning"
-              >
-                ×
-              </button>
-            </div>
-          )}
-
-          {/* Uploader + Uploaded PDFs History beside each other */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-6">
-            <div>
-              <label
-                htmlFor="pdf-upload-input"
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  setIsDraggingPdf(true);
-                }}
-                onDragLeave={() => setIsDraggingPdf(false)}
-                onDrop={handlePdfDrop}
-                className={`block p-6 border-2 border-dashed rounded-xl text-center transition cursor-pointer ${isDraggingPdf
-                  ? "border-blue-500 bg-blue-50"
-                  : "border-slate-300 bg-slate-50/60 hover:border-blue-400 hover:bg-slate-50"
-                  }`}
-              >
-                <p className="text-sm font-semibold text-slate-800">
-                  {pdfFile
-                    ? `${pdfFile.name} (${formatFileSize(pdfFile.size)})`
-                    : "Drag & drop a PDF file here, or click to browse"}
+            <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
+              {isLoadingPdfHistory && pdfHistory.length === 0 ? (
+                <p className="text-xs text-slate-500 py-6 text-center">
+                  Loading uploaded PDFs...
                 </p>
-                <p className="text-xs text-slate-500 mt-1">
-                  Standard PDF up to 5 MB — previews live and extracts text, metadata &amp; key-value pairs
-                </p>
-                <input
-                  id="pdf-upload-input"
-                  type="file"
-                  accept=".pdf,application/pdf"
-                  className="hidden"
-                  onChange={(e) => {
-                    const chosen = e.target.files?.[0];
-                    if (chosen) handlePdfSelect(chosen);
-                    e.target.value = "";
-                  }}
-                />
-              </label>
-
-              {(pdfFile || pdfResult) && (
-                <div className="flex flex-wrap items-center gap-2 mt-3">
-                  {pdfFile && (
+              ) : pdfHistory.length > 0 ? (
+                pdfHistory.map((row) => {
+                  const isSelected = selectedHistoryPdfId === row.id;
+                  return (
                     <button
+                      key={row.id}
                       type="button"
-                      className={btnPrimary}
-                      disabled={isExtractingPdf}
-                      onClick={() => extractPdfData(pdfFile)}
+                      onClick={() => handleSelectPdfHistory(row)}
+                      className={`w-full text-left p-2.5 rounded-lg border transition cursor-pointer flex items-center justify-between gap-3 ${isSelected
+                        ? "bg-blue-50 border-blue-400 text-blue-950 shadow-xs"
+                        : "bg-white border-slate-200 hover:border-blue-300 hover:bg-slate-50"
+                        }`}
                     >
-                      {isExtractingPdf ? "Extracting..." : "Re-extract PDF Data"}
+                      <div className="min-w-0">
+                        <p className="text-xs font-semibold text-slate-900 truncate">
+                          {row.filename}
+                        </p>
+                        <p className="text-[11px] text-slate-500 mt-0.5">
+                          {formatFileSize(row.size_bytes)} • {row.uploaded_at}
+                        </p>
+                      </div>
+                      <span className="shrink-0 px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-700 border border-slate-200">
+                        {row.page_count}p
+                      </span>
                     </button>
-                  )}
+                  );
+                })
+              ) : (
+                <p className="text-xs text-slate-400 py-6 text-center">
+                  No PDFs uploaded yet. Upload a PDF to save it to history.
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Live Preview + Extracted Text/Data Side by Side */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          {/* Live Preview */}
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 flex flex-col">
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <h2 className="text-sm font-semibold text-slate-800">
+                Live PDF Preview
+              </h2>
+              {pdfPreviewUrl && (
+                <a
+                  href={pdfPreviewUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-xs font-medium text-blue-600 hover:underline"
+                >
+                  Open in New Tab ↗
+                </a>
+              )}
+            </div>
+            {pdfPreviewUrl ? (
+              <iframe
+                src={pdfPreviewUrl}
+                title="Live PDF Preview"
+                className="w-full h-[520px] rounded-lg border border-slate-200 bg-white"
+              />
+            ) : (
+              <div className="flex-1 min-h-[360px] rounded-lg border border-dashed border-slate-300 bg-white flex items-center justify-center p-6 text-center text-sm text-slate-400">
+                Upload a valid PDF file (≤ 5 MB) to see its live preview here.
+              </div>
+            )}
+          </div>
+
+          {/* Extracted Text & Structured Data */}
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 flex flex-col">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h2 className="text-sm font-semibold text-slate-800">
+                Extracted Text &amp; Data
+              </h2>
+              {pdfResult && (
+                <div className="flex flex-wrap gap-1.5">
                   <button
                     type="button"
-                    className={btnSecondary}
-                    onClick={clearPdfExtractor}
+                    className="px-2.5 py-1 rounded-md text-xs font-medium bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 cursor-pointer"
+                    onClick={() => handleCopyToken(pdfResult.full_text || "", "pdf-text")}
                   >
-                    Clear Selection
+                    {copiedKey === "pdf-text" ? "Copied" : "Copy Text"}
+                  </button>
+                  <button
+                    type="button"
+                    className="px-2.5 py-1 rounded-md text-xs font-medium bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 cursor-pointer"
+                    onClick={() =>
+                      downloadExtractedFile(
+                        pdfResult.full_text || "",
+                        `${pdfResult.filename.replace(/\.pdf$/i, "")}_extracted.txt`,
+                        "text/plain;charset=utf-8"
+                      )
+                    }
+                  >
+                    Download .txt
+                  </button>
+                  <button
+                    type="button"
+                    className="px-2.5 py-1 rounded-md text-xs font-medium bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 cursor-pointer"
+                    onClick={() =>
+                      downloadExtractedFile(
+                        JSON.stringify(pdfResult, null, 2),
+                        `${pdfResult.filename.replace(/\.pdf$/i, "")}_data.json`,
+                        "application/json;charset=utf-8"
+                      )
+                    }
+                  >
+                    Download .json
                   </button>
                 </div>
               )}
             </div>
 
-            {/* Uploaded PDFs History */}
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 flex flex-col">
-              <div className="flex items-center justify-between gap-2 mb-2.5">
-                <h2 className="text-sm font-semibold text-slate-800">
-                  Uploaded PDFs ({pdfHistory.length})
-                </h2>
-                <button
-                  type="button"
-                  onClick={loadPdfHistory}
-                  disabled={isLoadingPdfHistory}
-                  className="text-xs font-medium text-blue-600 hover:underline cursor-pointer disabled:opacity-50"
-                >
-                  {isLoadingPdfHistory ? "Refreshing..." : "Refresh"}
-                </button>
+            {isExtractingPdf ? (
+              <div className="flex-1 min-h-[360px] rounded-lg border border-slate-200 bg-white flex flex-col items-center justify-center text-sm text-slate-500">
+                <div className="w-6 h-6 mb-2 rounded-full border-2 border-slate-200 border-t-blue-600 animate-spin" />
+                Extracting PDF text and structured data...
               </div>
-              <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
-                {isLoadingPdfHistory && pdfHistory.length === 0 ? (
-                  <p className="text-xs text-slate-500 py-6 text-center">
-                    Loading uploaded PDFs...
-                  </p>
-                ) : pdfHistory.length > 0 ? (
-                  pdfHistory.map((row) => {
-                    const isSelected = selectedHistoryPdfId === row.id;
-                    return (
-                      <button
-                        key={row.id}
-                        type="button"
-                        onClick={() => handleSelectPdfHistory(row)}
-                        className={`w-full text-left p-2.5 rounded-lg border transition cursor-pointer flex items-center justify-between gap-3 ${isSelected
-                          ? "bg-blue-50 border-blue-400 text-blue-950 shadow-xs"
-                          : "bg-white border-slate-200 hover:border-blue-300 hover:bg-slate-50"
-                          }`}
+            ) : pdfResult ? (
+              <div className="space-y-3 flex-1 flex flex-col">
+                {/* Metrics */}
+                <div className="grid grid-cols-4 gap-2">
+                  <div className="bg-white border border-slate-200 rounded-lg p-2.5 text-center">
+                    <p className="text-[11px] text-slate-500">Pages</p>
+                    <p className="text-base font-bold text-slate-900">
+                      {pdfResult.page_count}
+                    </p>
+                  </div>
+                  <div className="bg-white border border-slate-200 rounded-lg p-2.5 text-center">
+                    <p className="text-[11px] text-slate-500">Words</p>
+                    <p className="text-base font-bold text-slate-900">
+                      {pdfResult.word_count}
+                    </p>
+                  </div>
+                  <div className="bg-white border border-slate-200 rounded-lg p-2.5 text-center">
+                    <p className="text-[11px] text-slate-500">Chars</p>
+                    <p className="text-base font-bold text-slate-900">
+                      {pdfResult.char_count}
+                    </p>
+                  </div>
+                  <div className="bg-white border border-slate-200 rounded-lg p-2.5 text-center">
+                    <p className="text-[11px] text-slate-500">Size</p>
+                    <p className="text-base font-bold text-slate-900">
+                      {formatFileSize(pdfResult.size_bytes)}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Output Sub-tabs */}
+                <div className="flex gap-1.5">
+                  {[
+                    { id: "text", label: "Full Text" },
+                    { id: "pages", label: `By Page (${pdfResult.pages?.length || 0})` },
+                    {
+                      id: "data",
+                      label: `Structured Data (${pdfResult.key_values?.length || 0})`,
+                    },
+                  ].map((tab) => (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setPdfTab(tab.id)}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition ${pdfTab === tab.id
+                        ? "bg-slate-800 text-white"
+                        : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-100"
+                        }`}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
+
+                {pdfTab === "text" && (
+                  <pre className="flex-1 min-h-[380px] max-h-[420px] p-3 rounded-lg bg-white border border-slate-200 text-xs font-mono text-slate-800 whitespace-pre-wrap overflow-y-auto">
+                    {pdfResult.full_text || "(No selectable text found in this PDF.)"}
+                  </pre>
+                )}
+
+                {pdfTab === "pages" && (
+                  <div className="space-y-2.5 max-h-[420px] overflow-y-auto">
+                    {(pdfResult.pages || []).map((pg) => (
+                      <div
+                        key={pg.page}
+                        className="p-3 rounded-lg bg-white border border-slate-200"
                       >
-                        <div className="min-w-0">
-                          <p className="text-xs font-semibold text-slate-900 truncate">
-                            {row.filename}
-                          </p>
-                          <p className="text-[11px] text-slate-500 mt-0.5">
-                            {formatFileSize(row.size_bytes)} • {row.uploaded_at}
-                          </p>
+                        <div className="flex justify-between text-xs font-semibold text-slate-600 mb-1.5">
+                          <span>Page {pg.page}</span>
+                          <span>
+                            {pg.line_count} lines • {pg.char_count} chars
+                          </span>
                         </div>
-                        <span className="shrink-0 px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-700 border border-slate-200">
-                          {row.page_count}p
-                        </span>
-                      </button>
-                    );
-                  })
-                ) : (
-                  <p className="text-xs text-slate-400 py-6 text-center">
-                    No PDFs uploaded yet. Upload a PDF to save it to history.
-                  </p>
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* Live Preview + Extracted Text/Data Side by Side */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            {/* Live Preview */}
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 flex flex-col">
-              <div className="flex items-center justify-between gap-2 mb-3">
-                <h2 className="text-sm font-semibold text-slate-800">
-                  Live PDF Preview
-                </h2>
-                {pdfPreviewUrl && (
-                  <a
-                    href={pdfPreviewUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-xs font-medium text-blue-600 hover:underline"
-                  >
-                    Open in New Tab ↗
-                  </a>
-                )}
-              </div>
-              {pdfPreviewUrl ? (
-                <iframe
-                  src={pdfPreviewUrl}
-                  title="Live PDF Preview"
-                  className="w-full h-[520px] rounded-lg border border-slate-200 bg-white"
-                />
-              ) : (
-                <div className="flex-1 min-h-[360px] rounded-lg border border-dashed border-slate-300 bg-white flex items-center justify-center p-6 text-center text-sm text-slate-400">
-                  Upload a valid PDF file (≤ 5 MB) to see its live preview here.
-                </div>
-              )}
-            </div>
-
-            {/* Extracted Text & Structured Data */}
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 flex flex-col">
-              <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                <h2 className="text-sm font-semibold text-slate-800">
-                  Extracted Text &amp; Data
-                </h2>
-                {pdfResult && (
-                  <div className="flex flex-wrap gap-1.5">
-                    <button
-                      type="button"
-                      className="px-2.5 py-1 rounded-md text-xs font-medium bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 cursor-pointer"
-                      onClick={() => handleCopyToken(pdfResult.full_text || "", "pdf-text")}
-                    >
-                      {copiedKey === "pdf-text" ? "Copied" : "Copy Text"}
-                    </button>
-                    <button
-                      type="button"
-                      className="px-2.5 py-1 rounded-md text-xs font-medium bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 cursor-pointer"
-                      onClick={() =>
-                        downloadExtractedFile(
-                          pdfResult.full_text || "",
-                          `${pdfResult.filename.replace(/\.pdf$/i, "")}_extracted.txt`,
-                          "text/plain;charset=utf-8"
-                        )
-                      }
-                    >
-                      Download .txt
-                    </button>
-                    <button
-                      type="button"
-                      className="px-2.5 py-1 rounded-md text-xs font-medium bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 cursor-pointer"
-                      onClick={() =>
-                        downloadExtractedFile(
-                          JSON.stringify(pdfResult, null, 2),
-                          `${pdfResult.filename.replace(/\.pdf$/i, "")}_data.json`,
-                          "application/json;charset=utf-8"
-                        )
-                      }
-                    >
-                      Download .json
-                    </button>
-                  </div>
-                )}
-              </div>
-
-              {isExtractingPdf ? (
-                <div className="flex-1 min-h-[360px] rounded-lg border border-slate-200 bg-white flex flex-col items-center justify-center text-sm text-slate-500">
-                  <div className="w-6 h-6 mb-2 rounded-full border-2 border-slate-200 border-t-blue-600 animate-spin" />
-                  Extracting PDF text and structured data...
-                </div>
-              ) : pdfResult ? (
-                <div className="space-y-3 flex-1 flex flex-col">
-                  {/* Metrics */}
-                  <div className="grid grid-cols-4 gap-2">
-                    <div className="bg-white border border-slate-200 rounded-lg p-2.5 text-center">
-                      <p className="text-[11px] text-slate-500">Pages</p>
-                      <p className="text-base font-bold text-slate-900">
-                        {pdfResult.page_count}
-                      </p>
-                    </div>
-                    <div className="bg-white border border-slate-200 rounded-lg p-2.5 text-center">
-                      <p className="text-[11px] text-slate-500">Words</p>
-                      <p className="text-base font-bold text-slate-900">
-                        {pdfResult.word_count}
-                      </p>
-                    </div>
-                    <div className="bg-white border border-slate-200 rounded-lg p-2.5 text-center">
-                      <p className="text-[11px] text-slate-500">Chars</p>
-                      <p className="text-base font-bold text-slate-900">
-                        {pdfResult.char_count}
-                      </p>
-                    </div>
-                    <div className="bg-white border border-slate-200 rounded-lg p-2.5 text-center">
-                      <p className="text-[11px] text-slate-500">Size</p>
-                      <p className="text-base font-bold text-slate-900">
-                        {formatFileSize(pdfResult.size_bytes)}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Output Sub-tabs */}
-                  <div className="flex gap-1.5">
-                    {[
-                      { id: "text", label: "Full Text" },
-                      { id: "pages", label: `By Page (${pdfResult.pages?.length || 0})` },
-                      {
-                        id: "data",
-                        label: `Structured Data (${pdfResult.key_values?.length || 0})`,
-                      },
-                    ].map((tab) => (
-                      <button
-                        key={tab.id}
-                        type="button"
-                        onClick={() => setPdfTab(tab.id)}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition ${pdfTab === tab.id
-                          ? "bg-slate-800 text-white"
-                          : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-100"
-                          }`}
-                      >
-                        {tab.label}
-                      </button>
+                        <pre className="text-xs font-mono text-slate-800 whitespace-pre-wrap">
+                          {pg.text || "(Empty page or scanned image without embedded text)"}
+                        </pre>
+                      </div>
                     ))}
                   </div>
+                )}
 
-                  {pdfTab === "text" && (
-                    <pre className="flex-1 min-h-[380px] max-h-[420px] p-3 rounded-lg bg-white border border-slate-200 text-xs font-mono text-slate-800 whitespace-pre-wrap overflow-y-auto">
-                      {pdfResult.full_text || "(No selectable text found in this PDF.)"}
-                    </pre>
-                  )}
-
-                  {pdfTab === "pages" && (
-                    <div className="space-y-2.5 max-h-[420px] overflow-y-auto">
-                      {(pdfResult.pages || []).map((pg) => (
-                        <div
-                          key={pg.page}
-                          className="p-3 rounded-lg bg-white border border-slate-200"
-                        >
-                          <div className="flex justify-between text-xs font-semibold text-slate-600 mb-1.5">
-                            <span>Page {pg.page}</span>
-                            <span>
-                              {pg.line_count} lines • {pg.char_count} chars
-                            </span>
-                          </div>
-                          <pre className="text-xs font-mono text-slate-800 whitespace-pre-wrap">
-                            {pg.text || "(Empty page or scanned image without embedded text)"}
-                          </pre>
-                        </div>
-                      ))}
+                {pdfTab === "data" && (
+                  <div className="space-y-3 max-h-[420px] overflow-y-auto">
+                    <div className="p-3 rounded-lg bg-white border border-slate-200">
+                      <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-600 mb-2">
+                        PDF Metadata
+                      </h3>
+                      {Object.keys(pdfResult.metadata || {}).length > 0 ? (
+                        <dl className="grid grid-cols-1 gap-1.5 text-xs">
+                          {Object.entries(pdfResult.metadata).map(([k, v]) => (
+                            <div key={k} className="flex gap-2">
+                              <dt className="font-semibold text-slate-700 capitalize w-24 shrink-0">
+                                {k}:
+                              </dt>
+                              <dd className="text-slate-800 break-words">{v}</dd>
+                            </div>
+                          ))}
+                        </dl>
+                      ) : (
+                        <p className="text-xs text-slate-400">No document metadata present.</p>
+                      )}
                     </div>
-                  )}
 
-                  {pdfTab === "data" && (
-                    <div className="space-y-3 max-h-[420px] overflow-y-auto">
-                      <div className="p-3 rounded-lg bg-white border border-slate-200">
-                        <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-600 mb-2">
-                          PDF Metadata
-                        </h3>
-                        {Object.keys(pdfResult.metadata || {}).length > 0 ? (
-                          <dl className="grid grid-cols-1 gap-1.5 text-xs">
-                            {Object.entries(pdfResult.metadata).map(([k, v]) => (
-                              <div key={k} className="flex gap-2">
-                                <dt className="font-semibold text-slate-700 capitalize w-24 shrink-0">
-                                  {k}:
-                                </dt>
-                                <dd className="text-slate-800 break-words">{v}</dd>
-                              </div>
-                            ))}
-                          </dl>
-                        ) : (
-                          <p className="text-xs text-slate-400">No document metadata present.</p>
-                        )}
-                      </div>
-
-                      <div className="p-3 rounded-lg bg-white border border-slate-200">
-                        <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-600 mb-2">
-                          Extracted Key-Value Fields
-                        </h3>
-                        {(pdfResult.key_values || []).length > 0 ? (
-                          <table className="w-full text-xs border-collapse">
-                            <thead>
-                              <tr className="border-b border-slate-200 text-left text-slate-500">
-                                <th className="py-1.5 pr-2">Page</th>
-                                <th className="py-1.5 pr-2">Field</th>
-                                <th className="py-1.5">Value</th>
+                    <div className="p-3 rounded-lg bg-white border border-slate-200">
+                      <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-600 mb-2">
+                        Extracted Key-Value Fields
+                      </h3>
+                      {(pdfResult.key_values || []).length > 0 ? (
+                        <table className="w-full text-xs border-collapse">
+                          <thead>
+                            <tr className="border-b border-slate-200 text-left text-slate-500">
+                              <th className="py-1.5 pr-2">Page</th>
+                              <th className="py-1.5 pr-2">Field</th>
+                              <th className="py-1.5">Value</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {pdfResult.key_values.map((kv, idx) => (
+                              <tr key={`${kv.page}-${kv.key}-${idx}`} className="border-b border-slate-100">
+                                <td className="py-1.5 pr-2 font-mono text-slate-400">
+                                  p.{kv.page}
+                                </td>
+                                <td className="py-1.5 pr-2 font-semibold text-slate-700">
+                                  {kv.key}
+                                </td>
+                                <td className="py-1.5 text-slate-800">{kv.value}</td>
                               </tr>
-                            </thead>
-                            <tbody>
-                              {pdfResult.key_values.map((kv, idx) => (
-                                <tr key={`${kv.page}-${kv.key}-${idx}`} className="border-b border-slate-100">
-                                  <td className="py-1.5 pr-2 font-mono text-slate-400">
-                                    p.{kv.page}
-                                  </td>
-                                  <td className="py-1.5 pr-2 font-semibold text-slate-700">
-                                    {kv.key}
-                                  </td>
-                                  <td className="py-1.5 text-slate-800">{kv.value}</td>
-                                </tr>
-                              ))}
-                            </tbody>
-                          </table>
-                        ) : (
-                          <p className="text-xs text-slate-400">
-                            No <code>Key: Value</code> lines detected in the extracted text.
-                          </p>
-                        )}
-                      </div>
+                            ))}
+                          </tbody>
+                        </table>
+                      ) : (
+                        <p className="text-xs text-slate-400">
+                          No <code>Key: Value</code> lines detected in the extracted text.
+                        </p>
+                      )}
                     </div>
-                  )}
-                </div>
-              ) : (
-                <div className="flex-1 min-h-[360px] rounded-lg border border-dashed border-slate-300 bg-white flex items-center justify-center p-6 text-center text-sm text-slate-400">
-                  Extracted text, page breakdown, metadata, and structured fields will appear here.
-                </div>
-              )}
-            </div>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="flex-1 min-h-[360px] rounded-lg border border-dashed border-slate-300 bg-white flex items-center justify-center p-6 text-center text-sm text-slate-400">
+                Extracted text, page breakdown, metadata, and structured fields will appear here.
+              </div>
+            )}
           </div>
+        </div>
       </>
     );
   }
@@ -3789,514 +3785,506 @@ export default function App() {
       "Live Group Chat",
       <>
 
-          {chatError && (
-            <div className={errorBox}>
-              <span>{chatError}</span>
-              <button
-                type="button"
-                onClick={() => setChatError("")}
-                className="text-red-500 hover:text-red-800 font-bold cursor-pointer"
-                aria-label="Dismiss chat error"
-              >
-                ×
-              </button>
-            </div>
-          )}
+        {chatError && (
+          <div className={errorBox}>
+            <span>{chatError}</span>
+            <button
+              type="button"
+              onClick={() => setChatError("")}
+              className="text-red-500 hover:text-red-800 font-bold cursor-pointer"
+              aria-label="Dismiss chat error"
+            >
+              ×
+            </button>
+          </div>
+        )}
 
-          {!activeRoomCode ? (
-            /* Step 1: Authenticated Room Lobby (/chat) */
-            <div className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                {/* Create Room Card */}
-                <div className="p-5 rounded-xl border border-slate-200 bg-slate-50">
-                  <h2 className="text-base font-bold text-slate-900">Create a Room</h2>
-                  <p className="text-xs text-slate-500 mt-1 mb-4">
-                    Create a Public room (listed in the lobby) or a Private PIN-protected room. Rooms stay open while active and auto-close after 10 minutes empty.
-                  </p>
-                  <form onSubmit={handleCreateRoom} className="space-y-3">
+        {!activeRoomCode ? (
+          /* Step 1: Authenticated Room Lobby (/chat) */
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              {/* Create Room Card */}
+              <div className="p-5 rounded-xl border border-slate-200 bg-slate-50">
+                <h2 className="text-base font-bold text-slate-900">Create a Room</h2>
+                <p className="text-xs text-slate-500 mt-1 mb-4">
+                  Create a Public room (listed in the lobby) or a Private PIN-protected room. Rooms stay open while active and auto-close after 10 minutes empty.
+                </p>
+                <form onSubmit={handleCreateRoom} className="space-y-3">
+                  <div>
+                    <label
+                      htmlFor="new-room-name"
+                      className="block text-xs font-semibold text-slate-700 mb-1"
+                    >
+                      Room Name
+                    </label>
+                    <input
+                      id="new-room-name"
+                      type="text"
+                      maxLength={80}
+                      placeholder="e.g. Design Critique"
+                      className={inputClass}
+                      value={newRoomName}
+                      onChange={(e) => setNewRoomName(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <span className="block text-xs font-semibold text-slate-700 mb-1">
+                      Room Visibility
+                    </span>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setNewRoomIsPrivate(false);
+                          setNewRoomPassword("");
+                        }}
+                        className={`px-3 py-2 rounded-lg text-xs font-semibold border transition cursor-pointer ${!newRoomIsPrivate
+                            ? "bg-blue-600 text-white border-blue-600"
+                            : "bg-white text-slate-700 border-slate-300 hover:bg-slate-100"
+                          }`}
+                      >
+                        Public Room
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setNewRoomIsPrivate(true)}
+                        className={`px-3 py-2 rounded-lg text-xs font-semibold border transition cursor-pointer ${newRoomIsPrivate
+                            ? "bg-amber-600 text-white border-amber-600"
+                            : "bg-white text-slate-700 border-slate-300 hover:bg-slate-100"
+                          }`}
+                      >
+                        Private (PIN/Lock)
+                      </button>
+                    </div>
+                  </div>
+                  {newRoomIsPrivate && (
                     <div>
                       <label
-                        htmlFor="new-room-name"
+                        htmlFor="new-room-password"
                         className="block text-xs font-semibold text-slate-700 mb-1"
                       >
-                        Room Name
+                        Room PIN / Password
                       </label>
                       <input
-                        id="new-room-name"
-                        type="text"
-                        maxLength={80}
-                        placeholder="e.g. Design Critique"
+                        id="new-room-password"
+                        type="password"
+                        maxLength={64}
+                        placeholder="Enter a secret PIN or password"
                         className={inputClass}
-                        value={newRoomName}
-                        onChange={(e) => setNewRoomName(e.target.value)}
+                        value={newRoomPassword}
+                        onChange={(e) => setNewRoomPassword(e.target.value)}
+                        required
+                      />
+                    </div>
+                  )}
+                  <div>
+                    <label
+                      htmlFor="new-room-code"
+                      className="block text-xs font-semibold text-slate-700 mb-1"
+                    >
+                      Custom Room Code (Optional)
+                    </label>
+                    <input
+                      id="new-room-code"
+                      type="text"
+                      maxLength={32}
+                      placeholder="Auto-generated e.g. ROOM-4829"
+                      className={`${inputClass} uppercase font-mono`}
+                      value={newRoomCode}
+                      onChange={(e) => setNewRoomCode(e.target.value.toUpperCase())}
+                    />
+                  </div>
+                  <button type="submit" className={btnPrimary}>
+                    Create & Join Room
+                  </button>
+                </form>
+              </div>
+
+              {/* Join by Room Code Card */}
+              <div className="p-5 rounded-xl border border-slate-200 bg-slate-50 flex flex-col justify-between">
+                <div>
+                  <h2 className="text-base font-bold text-slate-900">Join by Room Code</h2>
+                  <p className="text-xs text-slate-500 mt-1 mb-4">
+                    Private rooms are hidden from the public directory—join them here using the room code and PIN/password.
+                  </p>
+                  <form onSubmit={handleJoinRoomSubmit} className="space-y-3">
+                    <div>
+                      <label
+                        htmlFor="join-room-code"
+                        className="block text-xs font-semibold text-slate-700 mb-1"
+                      >
+                        Room Code
+                      </label>
+                      <input
+                        id="join-room-code"
+                        type="text"
+                        maxLength={32}
+                        placeholder="e.g. ROOM-4829"
+                        className={`${inputClass} uppercase font-mono`}
+                        value={joinRoomCodeInput}
+                        onChange={(e) => setJoinRoomCodeInput(e.target.value.toUpperCase())}
                         required
                       />
                     </div>
                     <div>
-                      <span className="block text-xs font-semibold text-slate-700 mb-1">
-                        Room Visibility
-                      </span>
-                      <div className="grid grid-cols-2 gap-2">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setNewRoomIsPrivate(false);
-                            setNewRoomPassword("");
-                          }}
-                          className={`px-3 py-2 rounded-lg text-xs font-semibold border transition cursor-pointer ${
-                            !newRoomIsPrivate
-                              ? "bg-blue-600 text-white border-blue-600"
-                              : "bg-white text-slate-700 border-slate-300 hover:bg-slate-100"
-                          }`}
-                        >
-                          Public Room
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setNewRoomIsPrivate(true)}
-                          className={`px-3 py-2 rounded-lg text-xs font-semibold border transition cursor-pointer ${
-                            newRoomIsPrivate
-                              ? "bg-amber-600 text-white border-amber-600"
-                              : "bg-white text-slate-700 border-slate-300 hover:bg-slate-100"
-                          }`}
-                        >
-                          Private (PIN/Lock)
-                        </button>
-                      </div>
-                    </div>
-                    {newRoomIsPrivate && (
-                      <div>
-                        <label
-                          htmlFor="new-room-password"
-                          className="block text-xs font-semibold text-slate-700 mb-1"
-                        >
-                          Room PIN / Password
-                        </label>
-                        <input
-                          id="new-room-password"
-                          type="password"
-                          maxLength={64}
-                          placeholder="Enter a secret PIN or password"
-                          className={inputClass}
-                          value={newRoomPassword}
-                          onChange={(e) => setNewRoomPassword(e.target.value)}
-                          required
-                        />
-                      </div>
-                    )}
-                    <div>
                       <label
-                        htmlFor="new-room-code"
+                        htmlFor="join-room-password"
                         className="block text-xs font-semibold text-slate-700 mb-1"
                       >
-                        Custom Room Code (Optional)
+                        PIN / Password (If Private)
                       </label>
                       <input
-                        id="new-room-code"
-                        type="text"
-                        maxLength={32}
-                        placeholder="Auto-generated e.g. ROOM-4829"
-                        className={`${inputClass} uppercase font-mono`}
-                        value={newRoomCode}
-                        onChange={(e) => setNewRoomCode(e.target.value.toUpperCase())}
+                        id="join-room-password"
+                        type="password"
+                        maxLength={64}
+                        placeholder="Leave blank for public rooms"
+                        className={inputClass}
+                        value={joinRoomPasswordInput}
+                        onChange={(e) => setJoinRoomPasswordInput(e.target.value)}
                       />
                     </div>
-                    <button type="submit" className={btnPrimary}>
-                      Create & Join Room
+                    <button type="submit" className={btnAccent}>
+                      Join Room
                     </button>
                   </form>
                 </div>
-
-                {/* Join by Room Code Card */}
-                <div className="p-5 rounded-xl border border-slate-200 bg-slate-50 flex flex-col justify-between">
-                  <div>
-                    <h2 className="text-base font-bold text-slate-900">Join by Room Code</h2>
-                    <p className="text-xs text-slate-500 mt-1 mb-4">
-                      Private rooms are hidden from the public directory—join them here using the room code and PIN/password.
-                    </p>
-                    <form onSubmit={handleJoinRoomSubmit} className="space-y-3">
-                      <div>
-                        <label
-                          htmlFor="join-room-code"
-                          className="block text-xs font-semibold text-slate-700 mb-1"
-                        >
-                          Room Code
-                        </label>
-                        <input
-                          id="join-room-code"
-                          type="text"
-                          maxLength={32}
-                          placeholder="e.g. ROOM-4829"
-                          className={`${inputClass} uppercase font-mono`}
-                          value={joinRoomCodeInput}
-                          onChange={(e) => setJoinRoomCodeInput(e.target.value.toUpperCase())}
-                          required
-                        />
-                      </div>
-                      <div>
-                        <label
-                          htmlFor="join-room-password"
-                          className="block text-xs font-semibold text-slate-700 mb-1"
-                        >
-                          PIN / Password (If Private)
-                        </label>
-                        <input
-                          id="join-room-password"
-                          type="password"
-                          maxLength={64}
-                          placeholder="Leave blank for public rooms"
-                          className={inputClass}
-                          value={joinRoomPasswordInput}
-                          onChange={(e) => setJoinRoomPasswordInput(e.target.value)}
-                        />
-                      </div>
-                      <button type="submit" className={btnAccent}>
-                        Join Room
-                      </button>
-                    </form>
-                  </div>
-                </div>
-              </div>
-
-              {/* Live Public Rooms List */}
-              <div className="p-5 rounded-xl border border-slate-200 bg-white">
-                <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-                  <div>
-                    <h2 className="text-base font-bold text-slate-900">
-                      Live Public Rooms ({publicRooms.length})
-                    </h2>
-                    <p className="text-xs text-slate-500">
-                      Click any room to join immediately. Active participant counts update live.
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={loadPublicRooms}
-                    disabled={isLoadingRooms}
-                    className={btnSecondary}
-                  >
-                    {isLoadingRooms ? "Refreshing..." : "Refresh Rooms"}
-                  </button>
-                </div>
-
-                {isLoadingRooms && publicRooms.length === 0 ? (
-                  <p className="text-sm text-slate-400 py-6 text-center">
-                    Loading public rooms...
-                  </p>
-                ) : publicRooms.length > 0 ? (
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                    {publicRooms.map((room) => (
-                      <div
-                        key={room.room_code}
-                        className="p-4 rounded-xl border border-slate-200 bg-slate-50 flex flex-col justify-between gap-3"
-                      >
-                        <div>
-                          <div className="flex items-start justify-between gap-2">
-                            <h3 className="text-sm font-bold text-slate-900 break-words">
-                              {room.room_name}
-                            </h3>
-                            <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
-                              {room.active_users || 0} online
-                            </span>
-                          </div>
-                          <p className="text-xs font-mono text-slate-600 mt-1">
-                            Code: <strong>{room.room_code}</strong>
-                          </p>
-                          <p className="text-[11px] text-slate-400 mt-1">
-                            Created by {room.created_by || "Guest"}
-                          </p>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => enterChatRoom(room.room_code, room)}
-                          className={`${btnPrimary} w-full`}
-                        >
-                          Join Room
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-sm text-slate-400 py-8 text-center border border-dashed border-slate-200 rounded-lg">
-                    No public rooms yet. Create one above to get started!
-                  </p>
-                )}
               </div>
             </div>
-          ) : (
-            /* Step 3: Active Room Chat (/chat/<room_code>) */
-            <div className="space-y-4">
-              {/* Room Header Bar */}
-              <div className="p-4 rounded-xl border border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-3">
+
+            {/* Live Public Rooms List */}
+            <div className="p-5 rounded-xl border border-slate-200 bg-white">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                 <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="text-lg font-bold text-slate-900">
-                      {activeRoomInfo?.room_name || activeRoomCode}
-                    </h2>
-                    <span className="px-2.5 py-0.5 rounded-md bg-white border border-slate-300 font-mono text-xs font-semibold text-slate-700">
-                      {activeRoomCode}
-                    </span>
-                    {activeRoomInfo && (
-                      <span
-                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
-                          activeRoomInfo.is_private
-                            ? "bg-amber-50 text-amber-800 border-amber-200"
-                            : "bg-blue-50 text-blue-700 border-blue-200"
-                        }`}
-                      >
-                        {activeRoomInfo.is_private ? "Private Room (Locked)" : "Public Room"}
-                      </span>
-                    )}
-                    <span
-                      className={`px-2 py-0.5 rounded-full text-[11px] font-medium capitalize ${
-                        statusPillMap[chatStatus] || statusPillMap.disconnected
-                      }`}
-                    >
-                      {chatStatus}
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-500 mt-1">
-                    {activeRoomInfo
-                      ? `Created by ${activeRoomInfo.created_by} • Auto-closes if empty for 10 minutes`
-                      : "Room messages are isolated to this room and saved in PostgreSQL"}
+                  <h2 className="text-base font-bold text-slate-900">
+                    Live Public Rooms ({publicRooms.length})
+                  </h2>
+                  <p className="text-xs text-slate-500">
+                    Click any room to join immediately. Active participant counts update live.
                   </p>
                 </div>
-
-                <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => handleCopyRoomText(activeRoomCode, "code")}
-                    className={btnSecondary}
-                  >
-                    {copiedRoomAction === "code" ? "Code Copied!" : "Copy Room Code"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleCopyRoomText(inviteLink, "link")}
-                    className={btnSecondary}
-                  >
-                    {copiedRoomAction === "link" ? "Link Copied!" : "Copy Invite Link"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => leaveChatRoom()}
-                    className={btnDelete}
-                  >
-                    Leave Room
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={loadPublicRooms}
+                  disabled={isLoadingRooms}
+                  className={btnSecondary}
+                >
+                  {isLoadingRooms ? "Refreshing..." : "Refresh Rooms"}
+                </button>
               </div>
 
-              {needsRoomPassword ? (
-                <div className="max-w-md mx-auto my-6 p-6 rounded-xl border border-amber-200 bg-amber-50/60 space-y-4">
-                  <div>
-                    <h3 className="text-base font-bold text-slate-900">
-                      Private Room PIN Required
-                    </h3>
-                    <p className="text-xs text-slate-600 mt-1">
-                      Enter the PIN or password for{" "}
-                      <strong>{activeRoomInfo?.room_name || activeRoomCode}</strong> to view messages and connect.
-                    </p>
-                  </div>
-                  <form onSubmit={handleUnlockPrivateRoom} className="space-y-3">
-                    <input
-                      type="password"
-                      maxLength={64}
-                      placeholder="Enter room PIN / password"
-                      className={inputClass}
-                      value={unlockPasswordInput}
-                      onChange={(e) => setUnlockPasswordInput(e.target.value)}
-                      required
-                    />
-                    <div className="flex items-center gap-2">
-                      <button type="submit" className={btnPrimary}>
-                        Unlock & Join Room
-                      </button>
+              {isLoadingRooms && publicRooms.length === 0 ? (
+                <p className="text-sm text-slate-400 py-6 text-center">
+                  Loading public rooms...
+                </p>
+              ) : publicRooms.length > 0 ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {publicRooms.map((room) => (
+                    <div
+                      key={room.room_code}
+                      className="p-4 rounded-xl border border-slate-200 bg-slate-50 flex flex-col justify-between gap-3"
+                    >
+                      <div>
+                        <div className="flex items-start justify-between gap-2">
+                          <h3 className="text-sm font-bold text-slate-900 break-words">
+                            {room.room_name}
+                          </h3>
+                          <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
+                            {room.active_users || 0} online
+                          </span>
+                        </div>
+                        <p className="text-xs font-mono text-slate-600 mt-1">
+                          Code: <strong>{room.room_code}</strong>
+                        </p>
+                        <p className="text-[11px] text-slate-400 mt-1">
+                          Created by {room.created_by || "Guest"}
+                        </p>
+                      </div>
                       <button
                         type="button"
-                        onClick={() => leaveChatRoom()}
-                        className={btnSecondary}
+                        onClick={() => enterChatRoom(room.room_code, room)}
+                        className={`${btnPrimary} w-full`}
                       >
-                        Back to Lobby
+                        Join Room
                       </button>
                     </div>
-                  </form>
-                </div>
-              ) : !activeRoomInfo && !isLoadingChat && chatError ? (
-                <div className="p-8 rounded-xl border border-dashed border-slate-300 bg-slate-50 text-center space-y-3">
-                  <p className="text-sm text-slate-600">
-                    This room could not be opened. Return to the public room lobby to create or join another room.
-                  </p>
-                  <button type="button" onClick={() => leaveChatRoom()} className={btnPrimary}>
-                    Back to Room Lobby
-                  </button>
+                  ))}
                 </div>
               ) : (
-                <div className="grid grid-cols-1 lg:grid-cols-4 gap-5">
-                  {/* Participants in This Room Sidebar */}
-                  <aside className="lg:col-span-1 rounded-xl border border-slate-200 bg-slate-50 p-4 flex flex-col gap-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <h3 className="text-sm font-semibold text-slate-800">
-                        Participants ({roomParticipants.filter((m) => m.status !== "offline").length} online)
-                      </h3>
-                    </div>
+                <p className="text-sm text-slate-400 py-8 text-center border border-dashed border-slate-200 rounded-lg">
+                  No public rooms yet. Create one above to get started!
+                </p>
+              )}
+            </div>
+          </div>
+        ) : (
+          /* Step 3: Active Room Chat (/chat/<room_code>) */
+          <div className="space-y-4">
+            {/* Room Header Bar */}
+            <div className="p-4 rounded-xl border border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="text-lg font-bold text-slate-900">
+                    {activeRoomInfo?.room_name || activeRoomCode}
+                  </h2>
+                  <span className="px-2.5 py-0.5 rounded-md bg-white border border-slate-300 font-mono text-xs font-semibold text-slate-700">
+                    {activeRoomCode}
+                  </span>
+                  {activeRoomInfo && (
+                    <span
+                      className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${activeRoomInfo.is_private
+                          ? "bg-amber-50 text-amber-800 border-amber-200"
+                          : "bg-blue-50 text-blue-700 border-blue-200"
+                        }`}
+                    >
+                      {activeRoomInfo.is_private ? "Private Room (Locked)" : "Public Room"}
+                    </span>
+                  )}
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[11px] font-medium capitalize ${statusPillMap[chatStatus] || statusPillMap.disconnected
+                      }`}
+                  >
+                    {chatStatus}
+                  </span>
+                </div>
+                <p className="text-xs text-slate-500 mt-1">
+                  {activeRoomInfo
+                    ? `Created by ${activeRoomInfo.created_by} • Auto-closes if empty for 10 minutes`
+                    : "Room messages are isolated to this room and saved in PostgreSQL"}
+                </p>
+              </div>
 
-                    <div className="space-y-2 max-h-[420px] overflow-y-auto">
-                      {roomParticipants.length > 0 ? (
-                        roomParticipants.map((member, idx) => {
-                          const isMe = member.client_id
-                            ? member.client_id === authUserId
-                            : member.sender_name === user.username;
-                          const isOnline = member.status !== "offline";
-                          return (
-                            <div
-                              key={member.client_id || `${member.sender_name}-${idx}`}
-                              className={`flex items-center justify-between gap-2 px-3 py-2 rounded-lg border text-xs ${
-                                !isOnline
-                                  ? "bg-slate-100 border-slate-200 text-slate-500"
-                                  : isMe
-                                    ? "bg-blue-50 border-blue-200 text-blue-950"
-                                    : "bg-white border-slate-200 text-slate-800"
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleCopyRoomText(activeRoomCode, "code")}
+                  className={btnSecondary}
+                >
+                  {copiedRoomAction === "code" ? "Code Copied!" : "Copy Room Code"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleCopyRoomText(inviteLink, "link")}
+                  className={btnSecondary}
+                >
+                  {copiedRoomAction === "link" ? "Link Copied!" : "Copy Invite Link"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => leaveChatRoom()}
+                  className={btnDelete}
+                >
+                  Leave Room
+                </button>
+              </div>
+            </div>
+
+            {needsRoomPassword ? (
+              <div className="max-w-md mx-auto my-6 p-6 rounded-xl border border-amber-200 bg-amber-50/60 space-y-4">
+                <div>
+                  <h3 className="text-base font-bold text-slate-900">
+                    Private Room PIN Required
+                  </h3>
+                  <p className="text-xs text-slate-600 mt-1">
+                    Enter the PIN or password for{" "}
+                    <strong>{activeRoomInfo?.room_name || activeRoomCode}</strong> to view messages and connect.
+                  </p>
+                </div>
+                <form onSubmit={handleUnlockPrivateRoom} className="space-y-3">
+                  <input
+                    type="password"
+                    maxLength={64}
+                    placeholder="Enter room PIN / password"
+                    className={inputClass}
+                    value={unlockPasswordInput}
+                    onChange={(e) => setUnlockPasswordInput(e.target.value)}
+                    required
+                  />
+                  <div className="flex items-center gap-2">
+                    <button type="submit" className={btnPrimary}>
+                      Unlock & Join Room
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => leaveChatRoom()}
+                      className={btnSecondary}
+                    >
+                      Back to Lobby
+                    </button>
+                  </div>
+                </form>
+              </div>
+            ) : !activeRoomInfo && !isLoadingChat && chatError ? (
+              <div className="p-8 rounded-xl border border-dashed border-slate-300 bg-slate-50 text-center space-y-3">
+                <p className="text-sm text-slate-600">
+                  This room could not be opened. Return to the public room lobby to create or join another room.
+                </p>
+                <button type="button" onClick={() => leaveChatRoom()} className={btnPrimary}>
+                  Back to Room Lobby
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 lg:grid-cols-4 gap-5">
+                {/* Participants in This Room Sidebar */}
+                <aside className="lg:col-span-1 rounded-xl border border-slate-200 bg-slate-50 p-4 flex flex-col gap-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-sm font-semibold text-slate-800">
+                      Participants ({roomParticipants.filter((m) => m.status !== "offline").length} online)
+                    </h3>
+                  </div>
+
+                  <div className="space-y-2 max-h-[420px] overflow-y-auto">
+                    {roomParticipants.length > 0 ? (
+                      roomParticipants.map((member, idx) => {
+                        const isMe = member.client_id
+                          ? member.client_id === authUserId
+                          : member.sender_name === user.username;
+                        const isOnline = member.status !== "offline";
+                        return (
+                          <div
+                            key={member.client_id || `${member.sender_name}-${idx}`}
+                            className={`flex items-center justify-between gap-2 px-3 py-2 rounded-lg border text-xs ${!isOnline
+                                ? "bg-slate-100 border-slate-200 text-slate-500"
+                                : isMe
+                                  ? "bg-blue-50 border-blue-200 text-blue-950"
+                                  : "bg-white border-slate-200 text-slate-800"
                               }`}
-                            >
-                              <div className="flex items-center gap-2 min-w-0">
-                                <span
-                                  className={`w-2 h-2 rounded-full shrink-0 ${
-                                    isOnline ? "bg-emerald-500" : "bg-slate-400"
-                                  }`}
-                                />
-                                <span className="font-semibold truncate">
-                                  {member.sender_name}
-                                  {isMe ? " (You)" : ""}
-                                </span>
-                              </div>
+                          >
+                            <div className="flex items-center gap-2 min-w-0">
                               <span
-                                className={`text-[10px] px-1.5 py-0.5 rounded border shrink-0 font-medium ${
-                                  isOnline
-                                    ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                                    : "bg-slate-200 text-slate-600 border-slate-300"
+                                className={`w-2 h-2 rounded-full shrink-0 ${isOnline ? "bg-emerald-500" : "bg-slate-400"
+                                  }`}
+                              />
+                              <span className="font-semibold truncate">
+                                {member.sender_name}
+                                {isMe ? " (You)" : ""}
+                              </span>
+                            </div>
+                            <span
+                              className={`text-[10px] px-1.5 py-0.5 rounded border shrink-0 font-medium ${isOnline
+                                  ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                  : "bg-slate-200 text-slate-600 border-slate-300"
                                 }`}
-                              >
-                                {isOnline ? "Online" : "Offline"}
+                            >
+                              {isOnline ? "Online" : "Offline"}
+                            </span>
+                          </div>
+                        );
+                      })
+                    ) : (
+                      <p className="text-xs text-slate-400 py-4 text-center">
+                        {chatStatus === "connected"
+                          ? "Only you are in this room."
+                          : "Connecting to room..."}
+                      </p>
+                    )}
+                  </div>
+                </aside>
+
+                {/* Room Message Feed + Composer */}
+                <section className="lg:col-span-3 rounded-xl border border-slate-200 bg-slate-50 p-4 flex flex-col">
+                  <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-200">
+                    <div>
+                      <h3 className="text-sm font-semibold text-slate-800">
+                        Room Messages
+                      </h3>
+                      <p className="text-[11px] text-slate-500">
+                        Real-time WebSocket stream isolated to {activeRoomCode}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => loadRoomDetailsAndMessages(activeRoomCode)}
+                      disabled={isLoadingChat}
+                      className="text-xs font-medium text-blue-600 hover:underline cursor-pointer disabled:opacity-50"
+                    >
+                      {isLoadingChat ? "Loading..." : "Refresh History"}
+                    </button>
+                  </div>
+
+                  <div className="h-[420px] overflow-y-auto space-y-3 pr-1">
+                    {isLoadingChat && chatMessages.length === 0 ? (
+                      <div className="h-full flex items-center justify-center text-sm text-slate-400">
+                        Loading room messages...
+                      </div>
+                    ) : chatMessages.length > 0 ? (
+                      chatMessages.map((msg) => {
+                        if (msg.isSystem) {
+                          return (
+                            <div key={msg.id} className="flex justify-center py-1">
+                              <span className="px-3 py-1 rounded-full bg-slate-200/80 text-slate-600 text-[11px] font-medium">
+                                {msg.message_text}
                               </span>
                             </div>
                           );
-                        })
-                      ) : (
-                        <p className="text-xs text-slate-400 py-4 text-center">
-                          {chatStatus === "connected"
-                            ? "Only you are in this room."
-                            : "Connecting to room..."}
-                        </p>
-                      )}
-                    </div>
-                  </aside>
-
-                  {/* Room Message Feed + Composer */}
-                  <section className="lg:col-span-3 rounded-xl border border-slate-200 bg-slate-50 p-4 flex flex-col">
-                    <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-200">
-                      <div>
-                        <h3 className="text-sm font-semibold text-slate-800">
-                          Room Messages
-                        </h3>
-                        <p className="text-[11px] text-slate-500">
-                          Real-time WebSocket stream isolated to {activeRoomCode}
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => loadRoomDetailsAndMessages(activeRoomCode)}
-                        disabled={isLoadingChat}
-                        className="text-xs font-medium text-blue-600 hover:underline cursor-pointer disabled:opacity-50"
-                      >
-                        {isLoadingChat ? "Loading..." : "Refresh History"}
-                      </button>
-                    </div>
-
-                    <div className="h-[420px] overflow-y-auto space-y-3 pr-1">
-                      {isLoadingChat && chatMessages.length === 0 ? (
-                        <div className="h-full flex items-center justify-center text-sm text-slate-400">
-                          Loading room messages...
-                        </div>
-                      ) : chatMessages.length > 0 ? (
-                        chatMessages.map((msg) => {
-                          if (msg.isSystem) {
-                            return (
-                              <div key={msg.id} className="flex justify-center py-1">
-                                <span className="px-3 py-1 rounded-full bg-slate-200/80 text-slate-600 text-[11px] font-medium">
-                                  {msg.message_text}
-                                </span>
-                              </div>
-                            );
-                          }
-                          const isMine = msg.sender_id
-                            ? msg.sender_id === authUserId
-                            : msg.sender_name === user.username;
-                          return (
-                            <div
-                              key={msg.id}
-                              className={`flex flex-col ${isMine ? "items-end" : "items-start"}`}
-                            >
-                              <div className="flex items-center gap-2 mb-1 px-1">
-                                <span className="text-[11px] font-semibold text-slate-700">
-                                  {isMine ? `${msg.sender_name || user.username} (You)` : msg.sender_name}
-                                </span>
-                                <span className="text-[10px] text-slate-400 font-mono">
-                                  {msg.created_at}
-                                </span>
-                              </div>
-                              <div
-                                className={`max-w-[80%] rounded-xl px-3.5 py-2.5 text-sm shadow-xs break-words whitespace-pre-wrap ${
-                                  isMine
-                                    ? "bg-blue-600 text-white rounded-br-xs"
-                                    : "bg-white border border-slate-200 text-slate-800 rounded-bl-xs"
-                                }`}
-                              >
-                                {msg.message_text}
-                              </div>
-                            </div>
-                          );
-                        })
-                      ) : (
-                        <div className="h-full flex items-center justify-center text-sm text-slate-400">
-                          No messages in this room yet. Say hello!
-                        </div>
-                      )}
-                      <div ref={chatEndRef} />
-                    </div>
-
-                    {/* Typing Indicator */}
-                    <div className="min-h-6 pt-2 text-xs text-slate-500 italic">
-                      {typingLabel}
-                    </div>
-
-                    {/* Message Composer */}
-                    <form onSubmit={handleSendChatMessage} className="mt-1 flex gap-2">
-                      <input
-                        type="text"
-                        maxLength={1000}
-                        placeholder={
-                          chatStatus === "connected"
-                            ? `Message ${activeRoomInfo?.room_name || activeRoomCode}...`
-                            : "Waiting for WebSocket connection..."
                         }
-                        className={inputClass}
-                        value={chatInput}
-                        onChange={(e) => handleChatInputChange(e.target.value)}
-                      />
-                      <button
-                        type="submit"
-                        className={btnPrimary}
-                        disabled={!chatInput.trim() || chatStatus !== "connected"}
-                      >
-                        Send
-                      </button>
-                    </form>
-                  </section>
-                </div>
-              )}
-            </div>
-          )}
+                        const isMine = msg.sender_id
+                          ? msg.sender_id === authUserId
+                          : msg.sender_name === user.username;
+                        return (
+                          <div
+                            key={msg.id}
+                            className={`flex flex-col ${isMine ? "items-end" : "items-start"}`}
+                          >
+                            <div className="flex items-center gap-2 mb-1 px-1">
+                              <span className="text-[11px] font-semibold text-slate-700">
+                                {isMine ? `${msg.sender_name || user.username} (You)` : msg.sender_name}
+                              </span>
+                              <span className="text-[10px] text-slate-400 font-mono">
+                                {msg.created_at}
+                              </span>
+                            </div>
+                            <div
+                              className={`max-w-[80%] rounded-xl px-3.5 py-2.5 text-sm shadow-xs break-words whitespace-pre-wrap ${isMine
+                                  ? "bg-blue-600 text-white rounded-br-xs"
+                                  : "bg-white border border-slate-200 text-slate-800 rounded-bl-xs"
+                                }`}
+                            >
+                              {msg.message_text}
+                            </div>
+                          </div>
+                        );
+                      })
+                    ) : (
+                      <div className="h-full flex items-center justify-center text-sm text-slate-400">
+                        No messages in this room yet. Say hello!
+                      </div>
+                    )}
+                    <div ref={chatEndRef} />
+                  </div>
+
+                  {/* Typing Indicator */}
+                  <div className="min-h-6 pt-2 text-xs text-slate-500 italic">
+                    {typingLabel}
+                  </div>
+
+                  {/* Message Composer */}
+                  <form onSubmit={handleSendChatMessage} className="mt-1 flex gap-2">
+                    <input
+                      type="text"
+                      maxLength={1000}
+                      placeholder={
+                        chatStatus === "connected"
+                          ? `Message ${activeRoomInfo?.room_name || activeRoomCode}...`
+                          : "Waiting for WebSocket connection..."
+                      }
+                      className={inputClass}
+                      value={chatInput}
+                      onChange={(e) => handleChatInputChange(e.target.value)}
+                    />
+                    <button
+                      type="submit"
+                      className={btnPrimary}
+                      disabled={!chatInput.trim() || chatStatus !== "connected"}
+                    >
+                      Send
+                    </button>
+                  </form>
+                </section>
+              </div>
+            )}
+          </div>
+        )}
       </>
     );
   }
@@ -4313,119 +4301,119 @@ export default function App() {
       "JWT Keys & Tokens",
       <>
 
-          <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 mb-6">
-            <div className="flex items-center justify-between gap-2 mb-2">
-              <h2 className="text-sm font-semibold text-slate-800">
-                Current Session JWT
-              </h2>
-              <button
-                type="button"
-                onClick={() => handleCopyToken(jwtData.raw_token, "current")}
-                className={btnSecondary}
-              >
-                {copiedKey === "current" ? "Copied" : "Copy Token"}
-              </button>
+        <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 mb-6">
+          <div className="flex items-center justify-between gap-2 mb-2">
+            <h2 className="text-sm font-semibold text-slate-800">
+              Current Session JWT
+            </h2>
+            <button
+              type="button"
+              onClick={() => handleCopyToken(jwtData.raw_token, "current")}
+              className={btnSecondary}
+            >
+              {copiedKey === "current" ? "Copied" : "Copy Token"}
+            </button>
+          </div>
+          <p className="text-xs break-all mb-3 text-slate-700 bg-white p-3 rounded-lg border border-slate-200">
+            <code>{jwtData.raw_token}</code>
+          </p>
+          <div className="flex flex-wrap gap-8">
+            <div>
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+                Header
+              </h3>
+              <ul className="list-disc pl-5 text-xs space-y-0.5 text-slate-700">
+                {Object.entries(jwtData.header || {}).map(([k, v]) => (
+                  <li key={k}>
+                    <code className="text-slate-900 font-medium">{k}</code>:{" "}
+                    {String(v)}
+                  </li>
+                ))}
+              </ul>
             </div>
-            <p className="text-xs break-all mb-3 text-slate-700 bg-white p-3 rounded-lg border border-slate-200">
-              <code>{jwtData.raw_token}</code>
-            </p>
-            <div className="flex flex-wrap gap-8">
-              <div>
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
-                  Header
-                </h3>
-                <ul className="list-disc pl-5 text-xs space-y-0.5 text-slate-700">
-                  {Object.entries(jwtData.header || {}).map(([k, v]) => (
-                    <li key={k}>
-                      <code className="text-slate-900 font-medium">{k}</code>:{" "}
-                      {String(v)}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div>
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
-                  Payload
-                </h3>
-                <ul className="list-disc pl-5 text-xs space-y-0.5 text-slate-700">
-                  {Object.entries(jwtData.payload || {}).map(([k, v]) => (
-                    <li key={k}>
-                      <code className="text-slate-900 font-medium">{k}</code>:{" "}
-                      {String(v)}
-                    </li>
-                  ))}
-                </ul>
-              </div>
+            <div>
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+                Payload
+              </h3>
+              <ul className="list-disc pl-5 text-xs space-y-0.5 text-slate-700">
+                {Object.entries(jwtData.payload || {}).map(([k, v]) => (
+                  <li key={k}>
+                    <code className="text-slate-900 font-medium">{k}</code>:{" "}
+                    {String(v)}
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
+        </div>
 
-          <h2 className="text-sm font-semibold text-slate-800 mb-3">
-            Issued JWT Tokens
-          </h2>
-          <div className="overflow-x-auto rounded-lg border border-slate-200">
-            <table className="w-full border-collapse text-sm">
-              <thead>
-                <tr className="bg-slate-50 border-b border-slate-200 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">
-                  <th className="p-3">ID</th>
-                  <th className="p-3">Username</th>
-                  <th className="p-3">Role</th>
-                  <th className="p-3">JWT Token</th>
-                  <th className="p-3">Issued At</th>
-                  <th className="p-3">Expires At</th>
-                  <th className="p-3">Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {jwtData.tokens.length > 0 ? (
-                  jwtData.tokens.map((row) => (
-                    <tr
-                      key={row.id}
-                      className="border-b border-slate-200 hover:bg-slate-50"
-                    >
-                      <td className="p-3 font-mono text-xs text-slate-500">
-                        #{row.id}
-                      </td>
-                      <td className="p-3 font-medium text-slate-900">
-                        {row.username}
-                      </td>
-                      <td className="p-3 text-slate-700">{row.role}</td>
-                      <td className="p-3 max-w-xs break-all text-xs text-slate-600">
-                        <code>{row.token}</code>
-                        <button
-                          type="button"
-                          onClick={() => handleCopyToken(row.token, `row-${row.id}`)}
-                          className="ml-2 text-blue-600 hover:underline font-medium cursor-pointer"
-                        >
-                          {copiedKey === `row-${row.id}` ? "Copied" : "Copy"}
-                        </button>
-                      </td>
-                      <td className="p-3 whitespace-nowrap text-xs font-mono text-slate-600">
-                        {row.issued_at}
-                      </td>
-                      <td className="p-3 whitespace-nowrap text-xs font-mono text-slate-600">
-                        {row.expires_at}
-                      </td>
-                      <td className="p-3">
-                        <span
-                          className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-medium ${statusBadgeMap[row.status] ||
-                            "bg-slate-100 text-slate-700"
-                            }`}
-                        >
-                          {row.status}
-                        </span>
-                      </td>
-                    </tr>
-                  ))
-                ) : (
-                  <tr>
-                    <td colSpan="7" className="p-6 text-center text-slate-500">
-                      No JWT tokens issued yet.
+        <h2 className="text-sm font-semibold text-slate-800 mb-3">
+          Issued JWT Tokens
+        </h2>
+        <div className="overflow-x-auto rounded-lg border border-slate-200">
+          <table className="w-full border-collapse text-sm">
+            <thead>
+              <tr className="bg-slate-50 border-b border-slate-200 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">
+                <th className="p-3">ID</th>
+                <th className="p-3">Username</th>
+                <th className="p-3">Role</th>
+                <th className="p-3">JWT Token</th>
+                <th className="p-3">Issued At</th>
+                <th className="p-3">Expires At</th>
+                <th className="p-3">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {jwtData.tokens.length > 0 ? (
+                jwtData.tokens.map((row) => (
+                  <tr
+                    key={row.id}
+                    className="border-b border-slate-200 hover:bg-slate-50"
+                  >
+                    <td className="p-3 font-mono text-xs text-slate-500">
+                      #{row.id}
+                    </td>
+                    <td className="p-3 font-medium text-slate-900">
+                      {row.username}
+                    </td>
+                    <td className="p-3 text-slate-700">{row.role}</td>
+                    <td className="p-3 max-w-xs break-all text-xs text-slate-600">
+                      <code>{row.token}</code>
+                      <button
+                        type="button"
+                        onClick={() => handleCopyToken(row.token, `row-${row.id}`)}
+                        className="ml-2 text-blue-600 hover:underline font-medium cursor-pointer"
+                      >
+                        {copiedKey === `row-${row.id}` ? "Copied" : "Copy"}
+                      </button>
+                    </td>
+                    <td className="p-3 whitespace-nowrap text-xs font-mono text-slate-600">
+                      {row.issued_at}
+                    </td>
+                    <td className="p-3 whitespace-nowrap text-xs font-mono text-slate-600">
+                      {row.expires_at}
+                    </td>
+                    <td className="p-3">
+                      <span
+                        className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-medium ${statusBadgeMap[row.status] ||
+                          "bg-slate-100 text-slate-700"
+                          }`}
+                      >
+                        {row.status}
+                      </span>
                     </td>
                   </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan="7" className="p-6 text-center text-slate-500">
+                    No JWT tokens issued yet.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
       </>
     );
   }
@@ -4714,16 +4702,14 @@ export default function App() {
                             </td>
                             <td className="px-4 py-3">
                               <span
-                                className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border tabular-nums ${
-                                  isLow
+                                className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border tabular-nums ${isLow
                                     ? "bg-amber-50 text-amber-800 border-amber-200"
                                     : "bg-emerald-50 text-emerald-700 border-emerald-200"
-                                }`}
+                                  }`}
                               >
                                 <span
-                                  className={`w-1.5 h-1.5 rounded-full ${
-                                    isLow ? "bg-amber-500" : "bg-emerald-500"
-                                  }`}
+                                  className={`w-1.5 h-1.5 rounded-full ${isLow ? "bg-amber-500" : "bg-emerald-500"
+                                    }`}
                                   aria-hidden="true"
                                 />
                                 {item.quantity}
@@ -5059,11 +5045,10 @@ export default function App() {
                             </td>
                             <td className="px-3.5 py-2.5 whitespace-nowrap">
                               <span
-                                className={`px-2 py-0.5 rounded-full font-mono text-[11px] font-semibold border ${
-                                  Number(req.status_code) < 400
+                                className={`px-2 py-0.5 rounded-full font-mono text-[11px] font-semibold border ${Number(req.status_code) < 400
                                     ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                                     : "bg-red-50 text-red-700 border-red-200"
-                                }`}
+                                  }`}
                               >
                                 {req.status_code}
                               </span>
@@ -5330,7 +5315,7 @@ export default function App() {
                               {renderStatusBadge(
                                 job.status,
                                 String(job.status || "idle").charAt(0).toUpperCase() +
-                                  String(job.status || "idle").slice(1)
+                                String(job.status || "idle").slice(1)
                               )}
                             </td>
                             {isAdmin && (
@@ -5340,11 +5325,10 @@ export default function App() {
                                     type="button"
                                     disabled={rowBusy}
                                     onClick={() => handleToggleCronJob(job.id)}
-                                    className={`inline-flex items-center justify-center h-8 min-w-[92px] px-3 rounded-lg text-xs font-semibold border transition cursor-pointer disabled:opacity-50 ${
-                                      job.enabled
+                                    className={`inline-flex items-center justify-center h-8 min-w-[92px] px-3 rounded-lg text-xs font-semibold border transition cursor-pointer disabled:opacity-50 ${job.enabled
                                         ? "bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100"
                                         : "bg-blue-600 text-white border-blue-600 hover:bg-blue-700"
-                                    }`}
+                                      }`}
                                   >
                                     {isTogglingThis
                                       ? "Updating..."
@@ -5645,22 +5629,20 @@ export default function App() {
             {notificationsData.alerts.map((alert) => (
               <div
                 key={alert.id}
-                className={`p-4 rounded-xl border flex flex-wrap items-center justify-between gap-3 ${
-                  alert.is_read
+                className={`p-4 rounded-xl border flex flex-wrap items-center justify-between gap-3 ${alert.is_read
                     ? "bg-slate-50 border-slate-200 text-slate-600"
                     : "bg-amber-50/60 border-amber-200 text-slate-900"
-                }`}
+                  }`}
               >
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
-                        alert.severity === "critical"
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${alert.severity === "critical"
                           ? "bg-red-100 text-red-700"
                           : alert.severity === "info"
                             ? "bg-blue-100 text-blue-700"
                             : "bg-amber-100 text-amber-800"
-                      }`}
+                        }`}
                     >
                       {alert.severity}
                     </span>
@@ -5870,9 +5852,8 @@ export default function App() {
           <div className="gsap-stat p-4 rounded-xl bg-slate-50 border border-slate-200">
             <p className="text-xs font-medium text-slate-500">Notification Service</p>
             <p
-              className={`text-2xl font-bold mt-1 capitalize ${
-                summary?.notification_service?.online ? "text-emerald-700" : "text-red-600"
-              }`}
+              className={`text-2xl font-bold mt-1 capitalize ${summary?.notification_service?.online ? "text-emerald-700" : "text-red-600"
+                }`}
             >
               {summary?.notification_service?.status ?? "Checking"}
             </p>
@@ -5883,9 +5864,8 @@ export default function App() {
           <div className="gsap-stat p-4 rounded-xl bg-slate-50 border border-slate-200">
             <p className="text-xs font-medium text-slate-500">Cron Worker</p>
             <p
-              className={`text-2xl font-bold mt-1 capitalize ${
-                summary?.cron_worker?.online ? "text-emerald-700" : "text-red-600"
-              }`}
+              className={`text-2xl font-bold mt-1 capitalize ${summary?.cron_worker?.online ? "text-emerald-700" : "text-red-600"
+                }`}
             >
               {summary?.cron_worker?.status ?? "Checking"}
             </p>
@@ -5963,464 +5943,464 @@ export default function App() {
     "Inventory Management",
     <>
 
-        {/* Summary Stat Cards */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
-          <div className="gsap-stat p-4 rounded-xl bg-slate-50 border border-slate-200">
-            <p className="text-xs font-medium text-slate-500">Total Items</p>
-            <p className="text-2xl font-bold text-slate-900 mt-1">{totalItems}</p>
-          </div>
-          <div className="gsap-stat p-4 rounded-xl bg-slate-50 border border-slate-200">
-            <p className="text-xs font-medium text-slate-500">Units on Page</p>
-            <p className="text-2xl font-bold text-slate-900 mt-1">{pageUnits}</p>
-          </div>
-          <div className="gsap-stat p-4 rounded-xl bg-slate-50 border border-slate-200">
-            <p className="text-xs font-medium text-slate-500">Page Value</p>
-            <p className="text-2xl font-bold text-slate-900 mt-1">
-              ${pageValue.toFixed(2)}
-            </p>
-          </div>
-          <div className="gsap-stat p-4 rounded-xl bg-slate-50 border border-slate-200">
-            <p className="text-xs font-medium text-slate-500">
-              Low Stock (&lt; 10)
-            </p>
-            <p className="text-2xl font-bold text-amber-600 mt-1">
-              {lowStockCount}
-            </p>
-          </div>
+      {/* Summary Stat Cards */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
+        <div className="gsap-stat p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <p className="text-xs font-medium text-slate-500">Total Items</p>
+          <p className="text-2xl font-bold text-slate-900 mt-1">{totalItems}</p>
+        </div>
+        <div className="gsap-stat p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <p className="text-xs font-medium text-slate-500">Units on Page</p>
+          <p className="text-2xl font-bold text-slate-900 mt-1">{pageUnits}</p>
+        </div>
+        <div className="gsap-stat p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <p className="text-xs font-medium text-slate-500">Page Value</p>
+          <p className="text-2xl font-bold text-slate-900 mt-1">
+            ${pageValue.toFixed(2)}
+          </p>
+        </div>
+        <div className="gsap-stat p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <p className="text-xs font-medium text-slate-500">
+            Low Stock (&lt; 10)
+          </p>
+          <p className="text-2xl font-bold text-amber-600 mt-1">
+            {lowStockCount}
+          </p>
+        </div>
+      </div>
+
+      {error && (
+        <div className={errorBox}>
+          <span>{error}</span>
+          <button
+            type="button"
+            onClick={() => setError("")}
+            className="text-red-500 hover:text-red-800 font-bold cursor-pointer"
+            aria-label="Dismiss error"
+          >
+            ×
+          </button>
+        </div>
+      )}
+      {message && (
+        <div className={infoBox}>
+          <span>{message}</span>
+          <button
+            type="button"
+            onClick={() => setMessage("")}
+            className="text-emerald-600 hover:text-emerald-900 font-bold cursor-pointer"
+            aria-label="Dismiss message"
+          >
+            ×
+          </button>
+        </div>
+      )}
+
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <form onSubmit={handleSearch} className="flex flex-wrap items-center gap-2 flex-1 min-w-[260px]">
+          <select
+            aria-label="Query filter parameter"
+            className="px-2.5 py-2 border border-slate-300 rounded-lg bg-white text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            value={searchField}
+            onChange={(e) => setSearchField(e.target.value)}
+          >
+            <option value="search">All (?search=)</option>
+            <option value="name">Name (?name=)</option>
+            <option value="id">ID (?id=)</option>
+            <option value="price">Price (?price=)</option>
+            <option value="quantity">Qty (?quantity=)</option>
+          </select>
+          <input
+            type="text"
+            placeholder={
+              searchField === "name"
+                ? "Filter by name (e.g. Mouse)..."
+                : searchField === "id"
+                  ? "Filter by exact ID (e.g. 1)..."
+                  : searchField === "price"
+                    ? "Filter by price (e.g. 25.99)..."
+                    : searchField === "quantity"
+                      ? "Filter by quantity (e.g. 15)..."
+                      : "Search name or ID (e.g. 1, 3 or Mouse, Hub)..."
+            }
+            className="px-3 py-2 border border-slate-300 rounded-lg text-sm text-slate-900 placeholder-slate-400 bg-white w-64 max-w-full focus:outline-none focus:ring-2 focus:ring-blue-500"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+          <button type="submit" className={btnSecondary}>
+            Search
+          </button>
+          {search && (
+            <button
+              type="button"
+              className="px-2 py-1 text-sm text-blue-600 hover:underline cursor-pointer"
+              onClick={handleClearSearch}
+            >
+              Clear
+            </button>
+          )}
+        </form>
+
+        <div className="flex flex-wrap items-center gap-2 text-sm text-slate-600">
+          <label htmlFor="accept-format">Accept:</label>
+          <select
+            id="accept-format"
+            className="px-2.5 py-2 border border-slate-300 rounded-lg bg-white text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            value={responseFormat}
+            onChange={(e) => handleFormatChange(e.target.value)}
+          >
+            <option value="application/json">JSON</option>
+            <option value="application/xml">XML</option>
+          </select>
+          <label htmlFor="sort-by">Sort:</label>
+          <select
+            id="sort-by"
+            className="px-2.5 py-2 border border-slate-300 rounded-lg bg-white text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            value={sortBy}
+            onChange={(e) => handleSortChange(e.target.value, sortDir)}
+          >
+            <option value="id">Item ID</option>
+            <option value="name">Item Name</option>
+            <option value="price">Price</option>
+            <option value="quantity">Quantity</option>
+          </select>
+          <select
+            aria-label="Sort direction"
+            className="px-2.5 py-2 border border-slate-300 rounded-lg bg-white text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            value={sortDir}
+            onChange={(e) => handleSortChange(sortBy, e.target.value)}
+          >
+            <option value="asc">Ascending</option>
+            <option value="desc">Descending</option>
+          </select>
         </div>
 
-        {error && (
-          <div className={errorBox}>
-            <span>{error}</span>
+        {canAdd && (
+          <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => setError("")}
-              className="text-red-500 hover:text-red-800 font-bold cursor-pointer"
-              aria-label="Dismiss error"
+              className={btnPrimary}
+              onClick={openAddForm}
             >
-              ×
+              + Add Item
+            </button>
+            <button
+              type="button"
+              className={btnAccent}
+              onClick={openBulkAddModal}
+            >
+              + Bulk Add
+            </button>
+            <button
+              type="button"
+              className={btnSecondary}
+              onClick={openImageUploadModal}
+            >
+              + Image
             </button>
           </div>
         )}
-        {message && (
-          <div className={infoBox}>
-            <span>{message}</span>
-            <button
-              type="button"
-              onClick={() => setMessage("")}
-              className="text-emerald-600 hover:text-emerald-900 font-bold cursor-pointer"
-              aria-label="Dismiss message"
-            >
-              ×
-            </button>
-          </div>
-        )}
+      </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <form onSubmit={handleSearch} className="flex flex-wrap items-center gap-2 flex-1 min-w-[260px]">
-            <select
-              aria-label="Query filter parameter"
-              className="px-2.5 py-2 border border-slate-300 rounded-lg bg-white text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              value={searchField}
-              onChange={(e) => setSearchField(e.target.value)}
-            >
-              <option value="search">All (?search=)</option>
-              <option value="name">Name (?name=)</option>
-              <option value="id">ID (?id=)</option>
-              <option value="price">Price (?price=)</option>
-              <option value="quantity">Qty (?quantity=)</option>
-            </select>
-            <input
-              type="text"
-              placeholder={
-                searchField === "name"
-                  ? "Filter by name (e.g. Mouse)..."
-                  : searchField === "id"
-                    ? "Filter by exact ID (e.g. 1)..."
-                    : searchField === "price"
-                      ? "Filter by price (e.g. 25.99)..."
-                      : searchField === "quantity"
-                        ? "Filter by quantity (e.g. 15)..."
-                        : "Search name or ID (e.g. 1, 3 or Mouse, Hub)..."
-              }
-              className="px-3 py-2 border border-slate-300 rounded-lg text-sm text-slate-900 placeholder-slate-400 bg-white w-64 max-w-full focus:outline-none focus:ring-2 focus:ring-blue-500"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-            <button type="submit" className={btnSecondary}>
-              Search
-            </button>
-            {search && (
+      {isAdmin && (
+        <div className="flex flex-wrap items-center gap-2 bg-slate-50 border border-slate-200 rounded-lg p-3 mb-4">
+          <span className="text-sm font-medium text-slate-700 mr-1">
+            Bulk Actions ({selectedIds.length} selected):
+          </span>
+          <button
+            type="button"
+            className={btnSecondary}
+            onClick={toggleSelectAllPages}
+            disabled={totalItems === 0}
+          >
+            {allAcrossPagesSelected
+              ? "Unselect All"
+              : `Select All (${totalItems})`}
+          </button>
+          {selectedIds.length > 0 && (
+            <>
+              <input
+                type="number"
+                min="0"
+                placeholder="New quantity"
+                className="px-2.5 py-1.5 border border-slate-300 rounded-lg w-32 text-xs text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                value={bulkQuantity}
+                onChange={(e) => setBulkQuantity(e.target.value)}
+              />
               <button
                 type="button"
-                className="px-2 py-1 text-sm text-blue-600 hover:underline cursor-pointer"
-                onClick={handleClearSearch}
+                className={btnEdit}
+                disabled={isBusy}
+                onClick={() => handleBulkAction("update_quantity")}
               >
-                Clear
+                Update Selected Qty
               </button>
+              <button
+                type="button"
+                className={btnDelete}
+                disabled={isBusy}
+                onClick={() => handleBulkAction("delete")}
+              >
+                {isBusy ? "Working..." : "Delete Selected"}
+              </button>
+            </>
+          )}
+        </div>
+      )}
+
+      <div className="overflow-x-auto rounded-lg border border-slate-200">
+        <table className="w-full border-collapse text-sm">
+          <thead>
+            <tr className="bg-slate-50 border-b border-slate-200 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">
+              {isAdmin && (
+                <th className="p-3 w-12 text-center">
+                  <input
+                    type="checkbox"
+                    className="accent-blue-600 cursor-pointer"
+                    checked={allOnPageSelected}
+                    onChange={toggleSelectPage}
+                    disabled={items.length === 0}
+                    title="Select all items on this page"
+                    aria-label="Select all items on this page"
+                  />
+                </th>
+              )}
+              <th
+                className="p-3 cursor-pointer select-none hover:bg-slate-100"
+                onClick={() => handleHeaderSort("id")}
+              >
+                Item ID{sortIndicator("id")}
+              </th>
+              <th
+                className="p-3 cursor-pointer select-none hover:bg-slate-100"
+                onClick={() => handleHeaderSort("name")}
+              >
+                Item Name{sortIndicator("name")}
+              </th>
+              <th
+                className="p-3 cursor-pointer select-none hover:bg-slate-100"
+                onClick={() => handleHeaderSort("price")}
+              >
+                Price{sortIndicator("price")}
+              </th>
+              <th
+                className="p-3 cursor-pointer select-none hover:bg-slate-100"
+                onClick={() => handleHeaderSort("quantity")}
+              >
+                Quantity{sortIndicator("quantity")}
+              </th>
+              <th className="p-3">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {isLoadingItems ? (
+              <tr>
+                <td
+                  colSpan={isAdmin ? 6 : 5}
+                  className="p-8 text-center text-slate-500"
+                >
+                  Loading inventory...
+                </td>
+              </tr>
+            ) : items.length > 0 ? (
+              items.map((item) => {
+                const qty = Number(item.quantity);
+                const stockBadge =
+                  qty === 0
+                    ? "bg-red-50 text-red-700 border border-red-200"
+                    : qty < 10
+                      ? "bg-amber-50 text-amber-700 border border-amber-200"
+                      : "bg-emerald-50 text-emerald-700 border border-emerald-200";
+                const stockLabel =
+                  qty === 0 ? "Out" : qty < 10 ? "Low" : "In Stock";
+
+                return (
+                  <tr
+                    key={item.id}
+                    className={`gsap-row border-b border-slate-200 transition-colors ${selectedIds.includes(item.id)
+                      ? "bg-blue-50/60"
+                      : "hover:bg-slate-50"
+                      }`}
+                  >
+                    {isAdmin && (
+                      <td className="p-3 text-center">
+                        <input
+                          type="checkbox"
+                          className="accent-blue-600 cursor-pointer"
+                          checked={selectedIds.includes(item.id)}
+                          onChange={() => toggleSelectId(item.id)}
+                        />
+                      </td>
+                    )}
+                    <td className="p-3 font-mono text-xs text-slate-500">
+                      #{item.id}
+                    </td>
+                    <td className="p-3 font-medium text-slate-900">
+                      {item.name}
+                    </td>
+                    <td className="p-3 font-mono text-slate-700">
+                      ${Number(item.price).toFixed(2)}
+                    </td>
+                    <td className="p-3">
+                      <div className="flex items-center gap-2">
+                        {isAdmin && (
+                          <button
+                            type="button"
+                            onClick={() => handleQuickQuantityStep(item, -1)}
+                            disabled={qty === 0}
+                            title="Decrease quantity by 1"
+                            className="w-6 h-6 rounded border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-semibold text-xs disabled:opacity-40 cursor-pointer"
+                          >
+                            -
+                          </button>
+                        )}
+                        <span className="min-w-[2.5ch] text-center font-medium text-slate-900">
+                          {item.quantity}
+                        </span>
+                        {isAdmin && (
+                          <button
+                            type="button"
+                            onClick={() => handleQuickQuantityStep(item, 1)}
+                            title="Increase quantity by 1"
+                            className="w-6 h-6 rounded border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-semibold text-xs cursor-pointer"
+                          >
+                            +
+                          </button>
+                        )}
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[11px] font-medium ${stockBadge}`}
+                        >
+                          {stockLabel}
+                        </span>
+                      </div>
+                    </td>
+                    <td className="p-3">
+                      {isAdmin ? (
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            className={btnEdit}
+                            onClick={() => openEditForm(item)}
+                          >
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            className={btnDelete}
+                            onClick={() => handleDeleteItem(item.id)}
+                          >
+                            Delete
+                          </button>
+                        </div>
+                      ) : (
+                        <span className="text-xs text-slate-400">
+                          View Only
+                        </span>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })
+            ) : (
+              <tr>
+                <td
+                  colSpan={isAdmin ? 6 : 5}
+                  className="p-8 text-center text-slate-500"
+                >
+                  No items found.
+                </td>
+              </tr>
             )}
-          </form>
+          </tbody>
+        </table>
+      </div>
 
-          <div className="flex flex-wrap items-center gap-2 text-sm text-slate-600">
-            <label htmlFor="accept-format">Accept:</label>
-            <select
-              id="accept-format"
-              className="px-2.5 py-2 border border-slate-300 rounded-lg bg-white text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              value={responseFormat}
-              onChange={(e) => handleFormatChange(e.target.value)}
+      <div className="flex flex-wrap items-center justify-between gap-3 mt-4 pt-3 border-t border-slate-200">
+        <span className="text-sm text-slate-600">
+          Page {page} of {totalPages} ({totalItems} total item
+          {totalItems === 1 ? "" : "s"})
+        </span>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            className={btnSecondary}
+            disabled={page <= 1}
+            onClick={() => loadItems(search, page - 1)}
+          >
+            ← Previous
+          </button>
+          <button
+            type="button"
+            className={btnSecondary}
+            disabled={page >= totalPages}
+            onClick={() => loadItems(search, page + 1)}
+          >
+            Next →
+          </button>
+        </div>
+      </div>
+
+      {/* Live API Activity Inspector showing real requests used by Dashboard operations */}
+      {lastApiLog && (
+        <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <span className="font-semibold text-slate-700">Last API Operation:</span>
+              <span className="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-bold">
+                {lastApiLog.method}
+              </span>
+              <code className="text-slate-800 bg-white px-2 py-0.5 rounded border border-slate-200">
+                {lastApiLog.url}
+              </code>
+              <span
+                className={`px-2 py-0.5 rounded font-semibold ${lastApiLog.status >= 200 && lastApiLog.status < 300
+                  ? "bg-emerald-100 text-emerald-800"
+                  : "bg-red-100 text-red-800"
+                  }`}
+              >
+                HTTP {lastApiLog.status}
+              </span>
+              <span className="text-slate-500">
+                Accept: <code>{lastApiLog.requestHeaders?.Accept}</code>
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowApiLog((prev) => !prev)}
+              className="text-xs font-medium text-blue-600 hover:underline cursor-pointer"
             >
-              <option value="application/json">JSON</option>
-              <option value="application/xml">XML</option>
-            </select>
-            <label htmlFor="sort-by">Sort:</label>
-            <select
-              id="sort-by"
-              className="px-2.5 py-2 border border-slate-300 rounded-lg bg-white text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              value={sortBy}
-              onChange={(e) => handleSortChange(e.target.value, sortDir)}
-            >
-              <option value="id">Item ID</option>
-              <option value="name">Item Name</option>
-              <option value="price">Price</option>
-              <option value="quantity">Quantity</option>
-            </select>
-            <select
-              aria-label="Sort direction"
-              className="px-2.5 py-2 border border-slate-300 rounded-lg bg-white text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              value={sortDir}
-              onChange={(e) => handleSortChange(sortBy, e.target.value)}
-            >
-              <option value="asc">Ascending</option>
-              <option value="desc">Descending</option>
-            </select>
+              {showApiLog ? "Hide Details" : "Show Details"}
+            </button>
           </div>
-
-          {canAdd && (
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                className={btnPrimary}
-                onClick={openAddForm}
-              >
-                + Add Item
-              </button>
-              <button
-                type="button"
-                className={btnAccent}
-                onClick={openBulkAddModal}
-              >
-                + Bulk Add
-              </button>
-              <button
-                type="button"
-                className={btnSecondary}
-                onClick={openImageUploadModal}
-              >
-                + Image
-              </button>
+          {showApiLog && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-2">
+              <div>
+                <p className="text-[11px] font-semibold uppercase text-slate-500 mb-1">
+                  Request Headers &amp; Payload
+                </p>
+                <pre className="p-2.5 rounded-lg bg-slate-900 text-slate-100 text-[11px] overflow-x-auto max-h-44">
+                  {JSON.stringify(
+                    {
+                      headers: lastApiLog.requestHeaders,
+                      payload: lastApiLog.requestPayload,
+                    },
+                    null,
+                    2
+                  )}
+                </pre>
+              </div>
+              <div>
+                <p className="text-[11px] font-semibold uppercase text-slate-500 mb-1">
+                  Response Body ({lastApiLog.responseHeaders?.["content-type"] || "json"})
+                </p>
+                <pre className="p-2.5 rounded-lg bg-slate-900 text-slate-100 text-[11px] overflow-x-auto max-h-44">
+                  {lastApiLog.responseBody}
+                </pre>
+              </div>
             </div>
           )}
         </div>
-
-        {isAdmin && (
-          <div className="flex flex-wrap items-center gap-2 bg-slate-50 border border-slate-200 rounded-lg p-3 mb-4">
-            <span className="text-sm font-medium text-slate-700 mr-1">
-              Bulk Actions ({selectedIds.length} selected):
-            </span>
-            <button
-              type="button"
-              className={btnSecondary}
-              onClick={toggleSelectAllPages}
-              disabled={totalItems === 0}
-            >
-              {allAcrossPagesSelected
-                ? "Unselect All"
-                : `Select All (${totalItems})`}
-            </button>
-            {selectedIds.length > 0 && (
-              <>
-                <input
-                  type="number"
-                  min="0"
-                  placeholder="New quantity"
-                  className="px-2.5 py-1.5 border border-slate-300 rounded-lg w-32 text-xs text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  value={bulkQuantity}
-                  onChange={(e) => setBulkQuantity(e.target.value)}
-                />
-                <button
-                  type="button"
-                  className={btnEdit}
-                  disabled={isBusy}
-                  onClick={() => handleBulkAction("update_quantity")}
-                >
-                  Update Selected Qty
-                </button>
-                <button
-                  type="button"
-                  className={btnDelete}
-                  disabled={isBusy}
-                  onClick={() => handleBulkAction("delete")}
-                >
-                  {isBusy ? "Working..." : "Delete Selected"}
-                </button>
-              </>
-            )}
-          </div>
-        )}
-
-        <div className="overflow-x-auto rounded-lg border border-slate-200">
-          <table className="w-full border-collapse text-sm">
-            <thead>
-              <tr className="bg-slate-50 border-b border-slate-200 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">
-                {isAdmin && (
-                  <th className="p-3 w-12 text-center">
-                    <input
-                      type="checkbox"
-                      className="accent-blue-600 cursor-pointer"
-                      checked={allOnPageSelected}
-                      onChange={toggleSelectPage}
-                      disabled={items.length === 0}
-                      title="Select all items on this page"
-                      aria-label="Select all items on this page"
-                    />
-                  </th>
-                )}
-                <th
-                  className="p-3 cursor-pointer select-none hover:bg-slate-100"
-                  onClick={() => handleHeaderSort("id")}
-                >
-                  Item ID{sortIndicator("id")}
-                </th>
-                <th
-                  className="p-3 cursor-pointer select-none hover:bg-slate-100"
-                  onClick={() => handleHeaderSort("name")}
-                >
-                  Item Name{sortIndicator("name")}
-                </th>
-                <th
-                  className="p-3 cursor-pointer select-none hover:bg-slate-100"
-                  onClick={() => handleHeaderSort("price")}
-                >
-                  Price{sortIndicator("price")}
-                </th>
-                <th
-                  className="p-3 cursor-pointer select-none hover:bg-slate-100"
-                  onClick={() => handleHeaderSort("quantity")}
-                >
-                  Quantity{sortIndicator("quantity")}
-                </th>
-                <th className="p-3">Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {isLoadingItems ? (
-                <tr>
-                  <td
-                    colSpan={isAdmin ? 6 : 5}
-                    className="p-8 text-center text-slate-500"
-                  >
-                    Loading inventory...
-                  </td>
-                </tr>
-              ) : items.length > 0 ? (
-                items.map((item) => {
-                  const qty = Number(item.quantity);
-                  const stockBadge =
-                    qty === 0
-                      ? "bg-red-50 text-red-700 border border-red-200"
-                      : qty < 10
-                        ? "bg-amber-50 text-amber-700 border border-amber-200"
-                        : "bg-emerald-50 text-emerald-700 border border-emerald-200";
-                  const stockLabel =
-                    qty === 0 ? "Out" : qty < 10 ? "Low" : "In Stock";
-
-                  return (
-                    <tr
-                      key={item.id}
-                      className={`gsap-row border-b border-slate-200 transition-colors ${selectedIds.includes(item.id)
-                        ? "bg-blue-50/60"
-                        : "hover:bg-slate-50"
-                        }`}
-                    >
-                      {isAdmin && (
-                        <td className="p-3 text-center">
-                          <input
-                            type="checkbox"
-                            className="accent-blue-600 cursor-pointer"
-                            checked={selectedIds.includes(item.id)}
-                            onChange={() => toggleSelectId(item.id)}
-                          />
-                        </td>
-                      )}
-                      <td className="p-3 font-mono text-xs text-slate-500">
-                        #{item.id}
-                      </td>
-                      <td className="p-3 font-medium text-slate-900">
-                        {item.name}
-                      </td>
-                      <td className="p-3 font-mono text-slate-700">
-                        ${Number(item.price).toFixed(2)}
-                      </td>
-                      <td className="p-3">
-                        <div className="flex items-center gap-2">
-                          {isAdmin && (
-                            <button
-                              type="button"
-                              onClick={() => handleQuickQuantityStep(item, -1)}
-                              disabled={qty === 0}
-                              title="Decrease quantity by 1"
-                              className="w-6 h-6 rounded border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-semibold text-xs disabled:opacity-40 cursor-pointer"
-                            >
-                              -
-                            </button>
-                          )}
-                          <span className="min-w-[2.5ch] text-center font-medium text-slate-900">
-                            {item.quantity}
-                          </span>
-                          {isAdmin && (
-                            <button
-                              type="button"
-                              onClick={() => handleQuickQuantityStep(item, 1)}
-                              title="Increase quantity by 1"
-                              className="w-6 h-6 rounded border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-semibold text-xs cursor-pointer"
-                            >
-                              +
-                            </button>
-                          )}
-                          <span
-                            className={`px-2 py-0.5 rounded-full text-[11px] font-medium ${stockBadge}`}
-                          >
-                            {stockLabel}
-                          </span>
-                        </div>
-                      </td>
-                      <td className="p-3">
-                        {isAdmin ? (
-                          <div className="flex items-center gap-2">
-                            <button
-                              type="button"
-                              className={btnEdit}
-                              onClick={() => openEditForm(item)}
-                            >
-                              Edit
-                            </button>
-                            <button
-                              type="button"
-                              className={btnDelete}
-                              onClick={() => handleDeleteItem(item.id)}
-                            >
-                              Delete
-                            </button>
-                          </div>
-                        ) : (
-                          <span className="text-xs text-slate-400">
-                            View Only
-                          </span>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })
-              ) : (
-                <tr>
-                  <td
-                    colSpan={isAdmin ? 6 : 5}
-                    className="p-8 text-center text-slate-500"
-                  >
-                    No items found.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-3 mt-4 pt-3 border-t border-slate-200">
-          <span className="text-sm text-slate-600">
-            Page {page} of {totalPages} ({totalItems} total item
-            {totalItems === 1 ? "" : "s"})
-          </span>
-          <div className="flex gap-2">
-            <button
-              type="button"
-              className={btnSecondary}
-              disabled={page <= 1}
-              onClick={() => loadItems(search, page - 1)}
-            >
-              ← Previous
-            </button>
-            <button
-              type="button"
-              className={btnSecondary}
-              disabled={page >= totalPages}
-              onClick={() => loadItems(search, page + 1)}
-            >
-              Next →
-            </button>
-          </div>
-        </div>
-
-        {/* Live API Activity Inspector showing real requests used by Dashboard operations */}
-        {lastApiLog && (
-          <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-              <div className="flex flex-wrap items-center gap-2 text-xs">
-                <span className="font-semibold text-slate-700">Last API Operation:</span>
-                <span className="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-bold">
-                  {lastApiLog.method}
-                </span>
-                <code className="text-slate-800 bg-white px-2 py-0.5 rounded border border-slate-200">
-                  {lastApiLog.url}
-                </code>
-                <span
-                  className={`px-2 py-0.5 rounded font-semibold ${lastApiLog.status >= 200 && lastApiLog.status < 300
-                    ? "bg-emerald-100 text-emerald-800"
-                    : "bg-red-100 text-red-800"
-                    }`}
-                >
-                  HTTP {lastApiLog.status}
-                </span>
-                <span className="text-slate-500">
-                  Accept: <code>{lastApiLog.requestHeaders?.Accept}</code>
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowApiLog((prev) => !prev)}
-                className="text-xs font-medium text-blue-600 hover:underline cursor-pointer"
-              >
-                {showApiLog ? "Hide Details" : "Show Details"}
-              </button>
-            </div>
-            {showApiLog && (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-2">
-                <div>
-                  <p className="text-[11px] font-semibold uppercase text-slate-500 mb-1">
-                    Request Headers &amp; Payload
-                  </p>
-                  <pre className="p-2.5 rounded-lg bg-slate-900 text-slate-100 text-[11px] overflow-x-auto max-h-44">
-                    {JSON.stringify(
-                      {
-                        headers: lastApiLog.requestHeaders,
-                        payload: lastApiLog.requestPayload,
-                      },
-                      null,
-                      2
-                    )}
-                  </pre>
-                </div>
-                <div>
-                  <p className="text-[11px] font-semibold uppercase text-slate-500 mb-1">
-                    Response Body ({lastApiLog.responseHeaders?.["content-type"] || "json"})
-                  </p>
-                  <pre className="p-2.5 rounded-lg bg-slate-900 text-slate-100 text-[11px] overflow-x-auto max-h-44">
-                    {lastApiLog.responseBody}
-                  </pre>
-                </div>
-              </div>
-            )}
-          </div>
-        )}
+      )}
     </>,
     "Manage stock items, bulk JSON/Excel imports, pagination, sorting, and live API inspection"
   );
