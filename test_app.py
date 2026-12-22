@@ -2034,6 +2034,37 @@ def test_health_contract_and_settings_validation(client, fake_db):
     assert bad_high.status_code == 400
 
 
+def test_openapi_spec_and_swagger_ui_served(client):
+    import re
+
+    spec_res = client.get("/openapi.yaml")
+    assert spec_res.status_code == 200
+    assert "application/yaml" in spec_res.headers.get("Content-Type", "")
+    spec_text = spec_res.get_data(as_text=True)
+    assert "openapi: 3.0.3" in spec_text
+    assert "/api/items/{id}:" in spec_text
+    assert "securitySchemes:" in spec_text
+
+    # Guard against OpenAPI drift: every literal /api/* route in app.py must exist in openapi.yaml
+    with open("app.py", encoding="utf-8") as f:
+        app_src = f.read()
+    dispatch_block = app_src.split("def dispatch_request", 1)[1].split("class InventoryHTTPHandler", 1)[0]
+    literal_routes = {
+        p for p in re.findall(r'path == "(/api/[a-z0-9_/-]+)"', dispatch_block)
+    }
+    documented_paths = set(re.findall(r"^  (/[^\n:]+):", spec_text, re.M))
+    missing_from_spec = sorted(literal_routes - documented_paths)
+    assert missing_from_spec == [], f"Undocumented routes in openapi.yaml: {missing_from_spec}"
+
+    docs_res = client.get("/docs")
+    assert docs_res.status_code == 200
+    assert "text/html" in docs_res.headers.get("Content-Type", "")
+    docs_html = docs_res.get_data(as_text=True)
+    assert "SwaggerUIBundle" in docs_html
+    assert 'url: "/openapi.yaml"' in docs_html
+
+
+
 
 
 

@@ -1,0 +1,1558 @@
+openapi: 3.0.3
+
+info:
+  title: Inventory Management, Live Chat & Architecture Hub API
+  version: 1.0.0
+  description: Complete OpenAPI 3.0 specification for the Python http.server monolith (app.py).
+
+servers:
+  - url: http://127.0.0.1:5000
+    description: Local Main Monolith Backend
+
+tags:
+  - name: Health & Internal Services
+    description: Public monolith health check and Cron Worker snapshot endpoint
+  - name: Authentication
+    description: Registration, JWT login/logout, session profile, and token audit
+  - name: Inventory
+    description: Inventory CRUD, pagination, sorting, bulk operations, and Excel/JSON import
+  - name: Files & PDF Extractor
+    description: Binary image buffer uploads and 5 MB PDF text/data extraction
+  - name: Live Chat
+    description: Room-based HTTP endpoints accompanying /ws/chat WebSockets
+  - name: Dashboard & Architecture
+    description: Monolith introspection plus FastAPI Microservice and Cron Worker gateways
+  - name: Notifications
+    description: Low-stock alerts proxied from the Notification Microservice (:8001)
+  - name: Settings
+    description: Configurable system thresholds and runtime environment info
+
+paths:
+  /api/health:
+    get:
+      summary: Check main monolith and database health
+      tags: [Health & Internal Services]
+      responses:
+        "200":
+          description: Monolith health telemetry returned successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+
+  /api/internal/inventory-snapshot:
+    get:
+      summary: Internal inventory snapshot for the APScheduler Cron Worker
+      tags: [Health & Internal Services]
+      security:
+        - internalKeyAuth: []
+      responses:
+        "200":
+          description: Full item list and configured low-stock threshold
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InventorySnapshotResponse"
+        "403":
+          description: Invalid or missing X-Internal-Service-Key header
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/register:
+    post:
+      summary: Register a new chat user account
+      description: Validates username, unique email, and password (min 6 chars), hashes password with bcrypt, and creates a User role account.
+      tags: [Authentication]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterInput"
+      responses:
+        "201":
+          description: Account created successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenericSuccessResponse"
+        "400":
+          description: Validation error or invalid JSON
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Email already registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/login:
+    post:
+      summary: Authenticate with username or email and receive a JWT
+      description: Sets an HttpOnly `token` cookie for browsers and optionally returns the JWT in JSON.
+      tags: [Authentication]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Login successful (`Set-Cookie` sets `token`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginResponse"
+        "400":
+          description: Malformed JSON body
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/me:
+    get:
+      summary: Get currently authenticated user's profile
+      tags: [Authentication]
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Authenticated user details returned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+        "401":
+          description: Missing, invalid, or expired JWT
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/logout:
+    post:
+      summary: Revoke active JWT and clear auth cookie
+      tags: [Authentication]
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Logged out cleanly
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: You have been logged out.
+
+  /api/jwt-tokens:
+    get:
+      summary: Inspect issued/revoked JWT token audit table (Admin only)
+      tags: [Authentication]
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Issued JWT audit records returned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenericSuccessResponse"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Admin role required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/items:
+    get:
+      summary: List paginated, filtered, and sorted inventory items
+      tags: [Inventory]
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: per_page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 10
+        - name: search
+          in: query
+          description: Search across item names or numeric IDs (comma-separated allowed)
+          schema:
+            type: string
+        - name: name
+          in: query
+          description: Filter by partial item name
+          schema:
+            type: string
+        - name: id
+          in: query
+          description: Filter by exact numeric item ID
+          schema:
+            type: integer
+        - name: price
+          in: query
+          description: Filter by exact price
+          schema:
+            type: number
+        - name: quantity
+          in: query
+          description: Filter by exact quantity
+          schema:
+            type: integer
+        - name: sort_by
+          in: query
+          schema:
+            type: string
+            enum: [id, name, price, quantity]
+            default: id
+        - name: sort_dir
+          in: query
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: asc
+      responses:
+        "200":
+          description: Paginated list of inventory items
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ItemListResponse"
+        "400":
+          description: Invalid query filter
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Inventory role required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+    post:
+      summary: Create a new inventory item (Admin or Guest)
+      tags: [Inventory]
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ItemInput"
+      responses:
+        "201":
+          description: Inventory item created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ItemSingleResponse"
+        "400":
+          description: Invalid payload or negative values
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Viewer role cannot add items
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/items/ids:
+    get:
+      summary: Return all matching item IDs across pages (Admin only, for Select All)
+      tags: [Inventory]
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Matching ID array
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ids:
+                    type: array
+                    items:
+                      type: integer
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Admin role required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/items/bulk:
+    post:
+      summary: Bulk insert items from newline-separated text (Admin or Guest)
+      tags: [Inventory]
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [items_text]
+              properties:
+                items_text:
+                  type: string
+                  example: "HDMI Cable, 12.50, 25\nLaptop Stand, 34.99, 10"
+      responses:
+        "201":
+          description: Bulk items inserted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenericSuccessResponse"
+        "400":
+          description: Line format or validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Viewer role cannot add items
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/items/bulk-upload:
+    post:
+      summary: Bulk import items from a .json, .xlsx, or .xls file (Admin or Guest)
+      tags: [Inventory]
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        "201":
+          description: File parsed and items imported
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenericSuccessResponse"
+        "400":
+          description: Missing or invalid import file
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Viewer role cannot upload items
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/items/bulk-template:
+    get:
+      summary: Download a sample Excel (.xlsx) template for bulk uploads
+      tags: [Inventory]
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Sample .xlsx workbook download
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/items/bulk-action:
+    post:
+      summary: Perform bulk delete or quantity update on selected IDs (Admin only)
+      tags: [Inventory]
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BulkActionInput"
+      responses:
+        "200":
+          description: Bulk action completed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenericSuccessResponse"
+        "400":
+          description: Invalid action, empty item_ids, or negative quantity
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Admin role required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/items/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Numeric inventory item ID
+        schema:
+          type: integer
+          example: 1
+    get:
+      summary: Retrieve a single inventory item by ID
+      tags: [Inventory]
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Single item retrieved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ItemSingleResponse"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Item not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+    put:
+      summary: Replace all fields of an existing item (Admin only)
+      tags: [Inventory]
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ItemInput"
+      responses:
+        "200":
+          description: Item fully updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ItemSingleResponse"
+        "400":
+          description: Missing required field or invalid values
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Admin role required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Item not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+    patch:
+      summary: Partially update selected fields of an existing item (Admin only)
+      tags: [Inventory]
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ItemPatchInput"
+      responses:
+        "200":
+          description: Item partially updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ItemSingleResponse"
+        "400":
+          description: No fields provided or invalid value
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Admin role required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Item not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+    delete:
+      summary: Delete an existing item by ID (Admin only)
+      tags: [Inventory]
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Item deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenericSuccessResponse"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Admin role required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Item not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/upload:
+    post:
+      summary: Upload an image via binary file buffer (Admin or Guest, max 2 MB)
+      tags: [Files & PDF Extractor]
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        "201":
+          description: Image saved to uploads/
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenericSuccessResponse"
+        "400":
+          description: Unsupported extension, empty file, or over 2 MB limit
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Viewer role cannot upload
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/uploads:
+    get:
+      summary: List previously uploaded item images
+      tags: [Files & PDF Extractor]
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Uploaded image list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenericSuccessResponse"
+
+  /uploads/{filename}:
+    get:
+      summary: Download or display an uploaded image file
+      tags: [Files & PDF Extractor]
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - name: filename
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Raw image binary
+          content:
+            image/png:
+              schema:
+                type: string
+                format: binary
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: File not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/pdf-extract:
+    post:
+      summary: Upload a PDF (max 5 MB), deduplicate by SHA-256, and extract text/fields
+      tags: [Files & PDF Extractor]
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        "200":
+          description: Duplicate PDF matched existing stored record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenericSuccessResponse"
+        "201":
+          description: New PDF extracted and stored
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenericSuccessResponse"
+        "400":
+          description: Invalid PDF signature/type or exceeds 5 MB limit
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/pdfs:
+    get:
+      summary: List all previously uploaded and extracted PDFs
+      tags: [Files & PDF Extractor]
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      responses:
+        "200":
+          description: PDF upload history returned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenericSuccessResponse"
+
+  /api/pdfs/{id}:
+    get:
+      summary: Retrieve stored extraction data or raw PDF file by ID
+      tags: [Files & PDF Extractor]
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Stored PDF metadata/data returned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenericSuccessResponse"
+        "404":
+          description: PDF record not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/messages:
+    get:
+      summary: Retrieve authorized chat message history (public rooms or specific room query)
+      tags: [Live Chat]
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - name: room
+          in: query
+          description: Optional room_code filter
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Latest chat messages returned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenericSuccessResponse"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/chat/rooms:
+    get:
+      summary: List open public chat rooms with active user counts
+      tags: [Live Chat]
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Open public rooms list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenericSuccessResponse"
+    post:
+      summary: Create a public or private PIN-protected chat room
+      tags: [Live Chat]
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateRoomInput"
+      responses:
+        "201":
+          description: Room created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenericSuccessResponse"
+        "400":
+          description: Missing room_name or private PIN
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Room code already exists
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/chat/rooms/{room_code}:
+    get:
+      summary: Fetch metadata for a specific chat room
+      tags: [Live Chat]
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - name: room_code
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Room details returned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenericSuccessResponse"
+        "404":
+          description: Room not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/chat/rooms/{room_code}/join:
+    post:
+      summary: Join a chat room (validates PIN/password for private rooms)
+      tags: [Live Chat]
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - name: room_code
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                password:
+                  type: string
+                  example: pin-1234
+      responses:
+        "200":
+          description: Room joined (returns room_token for private rooms)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenericSuccessResponse"
+        "403":
+          description: Incorrect room PIN/password
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "410":
+          description: Room closed due to 10 minutes of inactivity
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/chat/rooms/{room_code}/messages:
+    get:
+      summary: Fetch latest 100 messages for a room
+      tags: [Live Chat]
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - name: room_code
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Message history returned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenericSuccessResponse"
+
+  /api/dashboard/summary:
+    get:
+      summary: Aggregated metrics across Inventory, Chat, Microservices, and Cron Worker
+      tags: [Dashboard & Architecture]
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Dashboard summary payload
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenericSuccessResponse"
+
+  /api/architecture/monolith:
+    get:
+      summary: Monolith modules, endpoints, health, and live PostgreSQL row counts
+      tags: [Dashboard & Architecture]
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Monolith telemetry returned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenericSuccessResponse"
+
+  /api/architecture/microservices:
+    get:
+      summary: Query independent Notification Microservice (:8001) telemetry & request logs
+      tags: [Dashboard & Architecture]
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Microservice telemetry returned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenericSuccessResponse"
+
+  /api/architecture/microservices/test-notify:
+    post:
+      summary: Send a test alert to the FastAPI Notification Microservice (Admin only)
+      tags: [Dashboard & Architecture]
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                item_name:
+                  type: string
+                  example: Service Ping Test Item
+                quantity:
+                  type: integer
+                  example: 2
+                message:
+                  type: string
+      responses:
+        "201":
+          description: Notification Microservice responded successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenericSuccessResponse"
+        "403":
+          description: Admin permission required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "503":
+          description: Notification Microservice unreachable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/architecture/cron-jobs:
+    get:
+      summary: Fetch APScheduler Cron Worker (:8002) jobs, latest daily report, and logs
+      tags: [Dashboard & Architecture]
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Cron jobs dashboard payload returned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenericSuccessResponse"
+
+  /api/architecture/cron-jobs/{job_id}/toggle:
+    post:
+      summary: Enable or disable a scheduled cron job (Admin only)
+      tags: [Dashboard & Architecture]
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - name: job_id
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [low_stock_monitor, daily_inventory_report, system_monitoring]
+      responses:
+        "200":
+          description: Scheduled job state toggled
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenericSuccessResponse"
+        "403":
+          description: Admin role required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/architecture/cron-jobs/{job_id}/run:
+    post:
+      summary: Trigger an immediate execution of a scheduled cron job (Admin only)
+      tags: [Dashboard & Architecture]
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - name: job_id
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [low_stock_monitor, daily_inventory_report, system_monitoring]
+      responses:
+        "200":
+          description: Scheduled job executed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenericSuccessResponse"
+        "403":
+          description: Admin role required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/notifications:
+    get:
+      summary: Retrieve stored low-stock notifications from Notification Microservice
+      tags: [Notifications]
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - name: unread_only
+          in: query
+          schema:
+            type: boolean
+            default: false
+      responses:
+        "200":
+          description: Notification alerts returned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenericSuccessResponse"
+
+  /api/notifications/read-all:
+    post:
+      summary: Mark all unread notifications as read
+      tags: [Notifications]
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      responses:
+        "200":
+          description: All notifications marked read
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenericSuccessResponse"
+
+  /api/notifications/{id}/read:
+    patch:
+      summary: Mark a single notification as read by ID
+      tags: [Notifications]
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Notification marked as read
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenericSuccessResponse"
+
+  /api/settings:
+    get:
+      summary: Read application settings, account info, and non-secret service endpoints
+      tags: [Settings]
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Settings returned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenericSuccessResponse"
+    put:
+      summary: Update workspace settings and low-stock threshold (Admin only)
+      tags: [Settings]
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SettingsInput"
+      responses:
+        "200":
+          description: Settings updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenericSuccessResponse"
+        "400":
+          description: Validation error (threshold must be 1 to 1000)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Admin role required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Send `Authorization: Bearer <jwt_token>` header
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: token
+      description: HttpOnly JWT cookie set by POST /api/login
+    internalKeyAuth:
+      type: apiKey
+      in: header
+      name: X-Internal-Service-Key
+      description: Shared internal service key for cron_worker and notification_service
+
+  schemas:
+    HealthResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [healthy, degraded]
+          example: healthy
+        service:
+          type: string
+          example: main-monolith
+        architecture:
+          type: string
+          example: Monolith (Python http.server + WebSockets + PostgreSQL)
+        database_connected:
+          type: boolean
+          example: true
+        items_count:
+          type: integer
+          example: 10
+        uptime_seconds:
+          type: number
+          example: 42.5
+
+    RegisterInput:
+      type: object
+      required: [username, email, password]
+      properties:
+        username:
+          type: string
+          minLength: 2
+          maxLength: 40
+          example: Alice
+        email:
+          type: string
+          format: email
+          example: alice@example.com
+        password:
+          type: string
+          format: password
+          minLength: 6
+          example: secret123
+
+    LoginInput:
+      type: object
+      required: [password]
+      properties:
+        username:
+          type: string
+          example: admin
+        email:
+          type: string
+          format: email
+          example: alice@example.com
+        password:
+          type: string
+          format: password
+          example: admin123
+        include_token:
+          type: boolean
+          default: false
+          example: true
+
+    LoginResponse:
+      type: object
+      properties:
+        username:
+          type: string
+          example: admin
+        role:
+          type: string
+          enum: [Admin, Guest, Viewer, User]
+          example: Admin
+        token:
+          type: string
+          description: Returned when include_token is true or logging in via email
+          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+
+    UserProfile:
+      type: object
+      properties:
+        user_id:
+          type: string
+          example: admin
+        id:
+          type: string
+          example: admin
+        username:
+          type: string
+          example: admin
+        role:
+          type: string
+          example: Admin
+        email:
+          type: string
+          example: alice@example.com
+
+    Item:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: Wireless Mouse
+        price:
+          type: number
+          example: 25.99
+        quantity:
+          type: integer
+          example: 15
+
+    ItemInput:
+      type: object
+      required: [name, price, quantity]
+      properties:
+        name:
+          type: string
+          example: USB-C Cable
+        price:
+          type: number
+          minimum: 0
+          example: 14.99
+        quantity:
+          type: integer
+          minimum: 0
+          example: 25
+
+    ItemPatchInput:
+      type: object
+      minProperties: 1
+      properties:
+        name:
+          type: string
+          example: Updated Cable
+        price:
+          type: number
+          minimum: 0
+          example: 12.99
+        quantity:
+          type: integer
+          minimum: 0
+          example: 30
+
+    BulkActionInput:
+      type: object
+      required: [item_ids, action]
+      properties:
+        item_ids:
+          type: array
+          items:
+            type: integer
+          example: [1, 2]
+        action:
+          type: string
+          enum: [delete, update_quantity]
+          example: update_quantity
+        new_quantity:
+          type: integer
+          minimum: 0
+          description: Required when action is update_quantity
+          example: 20
+
+    CreateRoomInput:
+      type: object
+      required: [room_name]
+      properties:
+        room_name:
+          type: string
+          example: Engineering Standup
+        room_code:
+          type: string
+          example: STANDUP-1
+        is_private:
+          type: boolean
+          default: false
+        password:
+          type: string
+          description: Required when is_private is true
+
+    SettingsInput:
+      type: object
+      properties:
+        low_stock_threshold:
+          type: integer
+          minimum: 1
+          maximum: 1000
+          example: 10
+        site_name:
+          type: string
+          example: Inventory & Architecture Hub
+        auto_alerts_enabled:
+          type: boolean
+          example: true
+
+    ItemSingleResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: Item added.
+        data:
+          $ref: "#/components/schemas/Item"
+
+    ItemListResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: Retrieved 10 item(s).
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Item"
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Item"
+        page:
+          type: integer
+          example: 1
+        per_page:
+          type: integer
+          example: 10
+        total:
+          type: integer
+          example: 10
+        total_pages:
+          type: integer
+          example: 1
+        sort_by:
+          type: string
+          example: id
+        sort_dir:
+          type: string
+          example: asc
+
+    InventorySnapshotResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        low_stock_threshold:
+          type: integer
+          example: 10
+        count:
+          type: integer
+          example: 10
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Item"
+
+    GenericSuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: Operation completed successfully.
+        data:
+          nullable: true
+
+    ErrorResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        message:
+          type: string
+          example: Item name is required.
+        error:
+          type: string
+          example: Item name is required.
+        data:
+          nullable: true
+          example: null
