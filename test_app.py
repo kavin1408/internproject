@@ -2002,7 +2002,7 @@ def test_dashboard_summary_and_notifications_proxy(client, fake_db, monkeypatch)
                 "",
                 3,
             )
-        return False, 404, {}, "Not mocked", 1
+        return False, 404, {}, "Not mocked", 1 
 
     monkeypatch.setattr(inventory_app, "call_internal_service", fake_internal)
 
