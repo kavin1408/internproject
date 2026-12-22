@@ -753,6 +753,8 @@ def serve_safe_file(directory, relative_path):
         ctype = "text/css; charset=utf-8"
     elif target_real.endswith(".html"):
         ctype = "text/html; charset=utf-8"
+    elif target_real.endswith((".yaml", ".yml")):
+        ctype = "application/yaml; charset=utf-8"
     elif target_real.endswith(".pdf"):
         ctype = "application/pdf"
     elif not ctype:
@@ -3379,6 +3381,17 @@ def dispatch_request(method, raw_path, headers, raw_body=b""):
     # Unknown /api/* paths return structured 404
     if path.startswith("/api/"):
         return error_response("API endpoint not found.", 404, accept_headers=headers)
+
+    # OpenAPI specification & Swagger UI documentation
+    if path == "/openapi.yaml" and method == "GET":
+        served = serve_safe_file(BASE_DIR, "openapi.yaml")
+        if served:
+            return served
+        return error_response("openapi.yaml not found.", 404, accept_headers=headers)
+    if path == "/docs" and method == "GET":
+        served = serve_safe_file(STATIC_DIR, "swagger.html")
+        if served:
+            return served
 
     # Static assets & HTML/CSS/JS API Testing Lab
     if path == "/api-tester" and method == "GET":
