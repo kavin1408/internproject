@@ -56,6 +56,18 @@ function readStoredRoomToken(roomCode) {
   }
 }
 
+function readStoredThemePreference() {
+  try {
+    const saved = localStorage.getItem("inventory_theme_preference");
+    if (saved === "light" || saved === "dark" || saved === "system") {
+      return saved;
+    }
+  } catch {
+    // Ignore storage access issues
+  }
+  return "system";
+}
+
 export default function App() {
   const [user, setUser] = useState(null);
   const [checkingAuth, setCheckingAuth] = useState(true);
@@ -177,6 +189,61 @@ export default function App() {
   const [settingsSiteName, setSettingsSiteName] = useState("Inventory & Architecture Hub");
   const [settingsAutoAlerts, setSettingsAutoAlerts] = useState(true);
   const [isSavingSettings, setIsSavingSettings] = useState(false);
+  const [themePreference, setThemePreference] = useState(() => readStoredThemePreference());
+  const [systemPrefersDark, setSystemPrefersDark] = useState(() =>
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-color-scheme: dark)").matches
+  );
+  const isDarkTheme =
+    themePreference === "dark" || (themePreference === "system" && systemPrefersDark);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("inventory_theme_preference", themePreference);
+    } catch {
+      // Ignore storage access issues
+    }
+    if (typeof document !== "undefined") {
+      document.documentElement.classList.toggle("dark", isDarkTheme);
+    }
+  }, [themePreference, isDarkTheme]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const mq =
+      typeof window.matchMedia === "function"
+        ? window.matchMedia("(prefers-color-scheme: dark)")
+        : null;
+    const handleMedia = (e) => setSystemPrefersDark(Boolean(e.matches));
+    if (mq) {
+      setSystemPrefersDark(Boolean(mq.matches));
+      if (typeof mq.addEventListener === "function") {
+        mq.addEventListener("change", handleMedia);
+      } else if (typeof mq.addListener === "function") {
+        mq.addListener(handleMedia);
+      }
+    }
+    const handleStorage = (e) => {
+      if (
+        e.key === "inventory_theme_preference" &&
+        (e.newValue === "light" || e.newValue === "dark" || e.newValue === "system")
+      ) {
+        setThemePreference(e.newValue);
+      }
+    };
+    window.addEventListener("storage", handleStorage);
+    return () => {
+      window.removeEventListener("storage", handleStorage);
+      if (mq) {
+        if (typeof mq.removeEventListener === "function") {
+          mq.removeEventListener("change", handleMedia);
+        } else if (typeof mq.removeListener === "function") {
+          mq.removeListener(handleMedia);
+        }
+      }
+    };
+  }, []);
 
   const chatSocketRef = useRef(null);
   const chatEndRef = useRef(null);
@@ -2205,17 +2272,79 @@ export default function App() {
     setMessage("");
   }
 
-  const pageShell = "min-h-screen bg-slate-50 text-slate-900 py-8 px-4";
+  function renderThemeSwitcher() {
+    return (
+      <div
+        role="group"
+        aria-label="Theme preference"
+        className="inline-flex items-center rounded-full p-1 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 gap-1"
+      >
+        <button
+          type="button"
+          onClick={() => setThemePreference("light")}
+          aria-label="Light mode"
+          title="Light mode"
+          aria-pressed={!isDarkTheme}
+          className={`inline-flex items-center justify-center w-7 h-7 rounded-full transition cursor-pointer ${
+            !isDarkTheme
+              ? "bg-white text-amber-500 shadow-xs"
+              : "text-slate-400 hover:text-slate-200"
+          }`}
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="w-4 h-4"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          onClick={() => setThemePreference("dark")}
+          aria-label="Dark mode"
+          title="Dark mode"
+          aria-pressed={isDarkTheme}
+          className={`inline-flex items-center justify-center w-7 h-7 rounded-full transition cursor-pointer ${
+            isDarkTheme
+              ? "bg-blue-600 text-white shadow-xs"
+              : "text-slate-500 hover:text-slate-900"
+          }`}
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="w-4 h-4"
+            aria-hidden="true"
+          >
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z" />
+          </svg>
+        </button>
+      </div>
+    );
+  }
+
+  const pageShell = "min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 py-8 px-4";
   const cardWide =
-    "gsap-card max-w-6xl mx-auto bg-white p-6 rounded-xl shadow-sm border border-slate-200";
+    "gsap-card max-w-6xl mx-auto bg-white dark:bg-slate-900 p-6 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800";
   const inputClass =
-    "w-full px-3 py-2 border border-slate-300 rounded-lg text-sm text-slate-900 placeholder-slate-400 bg-white transition focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500";
+    "w-full px-3 py-2 border border-slate-300 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 bg-white dark:bg-slate-900 transition focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500";
   const btnPrimary =
     "px-4 py-2 rounded-lg text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 shadow-xs transition active:scale-[0.98] disabled:opacity-50 cursor-pointer";
   const btnAccent =
     "px-4 py-2 rounded-lg text-sm font-medium bg-slate-800 text-white hover:bg-slate-900 shadow-xs transition active:scale-[0.98] disabled:opacity-50 cursor-pointer";
   const btnSecondary =
-    "px-3.5 py-2 rounded-lg text-sm font-medium bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition active:scale-[0.98] disabled:opacity-50 cursor-pointer";
+    "px-3.5 py-2 rounded-lg text-sm font-medium bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800/70 transition active:scale-[0.98] disabled:opacity-50 cursor-pointer";
   const btnEdit =
     "px-2.5 py-1 rounded-md text-xs font-medium bg-amber-500 text-white hover:bg-amber-600 transition active:scale-[0.98] disabled:opacity-50 cursor-pointer";
   const btnDelete =
@@ -2223,24 +2352,24 @@ export default function App() {
   const btnLogout =
     "px-3.5 py-2 rounded-lg text-sm font-medium bg-slate-700 text-white hover:bg-slate-800 transition active:scale-[0.98] cursor-pointer";
   const roleBadgeMap = {
-    Admin: "bg-blue-50 text-blue-700 border border-blue-200",
-    Guest: "bg-emerald-50 text-emerald-700 border border-emerald-200",
-    Viewer: "bg-amber-50 text-amber-700 border border-amber-200",
-    User: "bg-indigo-50 text-indigo-700 border border-indigo-200",
+    Admin: "bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800",
+    Guest: "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800",
+    Viewer: "bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800",
+    User: "bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800",
   };
-  const roleBadge = `ml-2 inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold ${roleBadgeMap[user?.role] || "bg-slate-100 text-slate-700"
+  const roleBadge = `ml-2 inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold ${roleBadgeMap[user?.role] || "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"
     }`;
   const errorBox =
-    "gsap-alert mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm flex items-center justify-between gap-2";
+    "gsap-alert mb-4 p-3 rounded-lg bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 text-sm flex items-center justify-between gap-2";
   const infoBox =
-    "gsap-alert mb-4 p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm flex items-center justify-between gap-2";
+    "gsap-alert mb-4 p-3 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-sm flex items-center justify-between gap-2";
 
   if (checkingAuth) {
     return (
       <div className={pageShell}>
-        <div className="max-w-md mx-auto mt-20 bg-white p-8 rounded-xl shadow-sm border border-slate-200 text-center">
-          <div className="w-7 h-7 mx-auto mb-3 rounded-full border-3 border-slate-200 border-t-blue-600 animate-spin" />
-          <p className="text-slate-500 text-sm">Verifying session...</p>
+        <div className="max-w-md mx-auto mt-20 bg-white dark:bg-slate-900 p-8 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 text-center">
+          <div className="w-7 h-7 mx-auto mb-3 rounded-full border-3 border-slate-200 dark:border-slate-800 border-t-blue-600 animate-spin" />
+          <p className="text-slate-500 dark:text-slate-400 text-sm">Verifying session...</p>
         </div>
       </div>
     );
@@ -2252,16 +2381,22 @@ export default function App() {
     const authNavTabClass = (active) =>
       `flex-1 text-center px-3 py-2 rounded-lg text-xs font-semibold transition cursor-pointer ${active
         ? "bg-blue-600 text-white shadow-xs"
-        : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+        : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800"
       }`;
 
     return (
       <div ref={appRootRef} className={pageShell}>
-        <div className="gsap-card max-w-md mx-auto mt-10 bg-white p-8 rounded-xl shadow-sm border border-slate-200">
+        <div className="gsap-card max-w-md mx-auto mt-10 bg-white dark:bg-slate-900 p-8 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800">
+          <div className="flex items-center justify-between gap-2 mb-4">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Theme ({isDarkTheme ? "Dark" : "Light"})
+            </span>
+            {renderThemeSwitcher(true)}
+          </div>
           {/* Auth Page Navigation Menu */}
           <nav
             aria-label="Authentication section menu"
-            className="flex items-center gap-1.5 p-1.5 mb-5 rounded-xl bg-slate-50 border border-slate-200"
+            className="flex items-center gap-1.5 p-1.5 mb-5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800"
           >
             <a
               href="/"
@@ -2291,10 +2426,10 @@ export default function App() {
           </nav>
 
           <div className="mb-5">
-            <h1 className="text-2xl font-bold text-slate-900">
+            <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">
               {requestedChat ? "Live Chat" : "Inventory Management"}
             </h1>
-            <p className="text-sm text-slate-500 mt-1">
+            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
               {requestedChat
                 ? authMode === "register"
                   ? "Create an account to access Live Chat"
@@ -2305,7 +2440,7 @@ export default function App() {
 
           {/* Auth Mode Switcher (Sign In / Create Account) on Live Chat */}
           {requestedChat && (
-            <div className="grid grid-cols-2 gap-1.5 p-1 mb-5 rounded-xl bg-slate-100 border border-slate-200">
+            <div className="grid grid-cols-2 gap-1.5 p-1 mb-5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-800">
               <button
                 type="button"
                 onClick={() => {
@@ -2314,8 +2449,8 @@ export default function App() {
                   setMessage("");
                 }}
                 className={`py-2 rounded-lg text-xs font-semibold transition cursor-pointer ${authMode === "login"
-                    ? "bg-white text-slate-900 shadow-xs"
-                    : "text-slate-600 hover:text-slate-900"
+                    ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs"
+                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
                   }`}
               >
                 Sign In
@@ -2331,8 +2466,8 @@ export default function App() {
                   setPassword("");
                 }}
                 className={`py-2 rounded-lg text-xs font-semibold transition cursor-pointer ${authMode === "register"
-                    ? "bg-white text-slate-900 shadow-xs"
-                    : "text-slate-600 hover:text-slate-900"
+                    ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs"
+                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
                   }`}
               >
                 Create Account
@@ -2346,7 +2481,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setError("")}
-                className="text-red-500 hover:text-red-800 font-bold cursor-pointer"
+                className="text-red-500 dark:text-red-400 hover:text-red-800 font-bold cursor-pointer"
                 aria-label="Dismiss error"
               >
                 ×
@@ -2359,7 +2494,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setMessage("")}
-                className="text-emerald-600 hover:text-emerald-900 font-bold cursor-pointer"
+                className="text-emerald-600 dark:text-emerald-400 hover:text-emerald-900 font-bold cursor-pointer"
                 aria-label="Dismiss message"
               >
                 ×
@@ -2372,7 +2507,7 @@ export default function App() {
               <div>
                 <label
                   htmlFor="reg-username"
-                  className="block text-sm font-medium text-slate-700 mb-1.5"
+                  className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5"
                 >
                   Username
                 </label>
@@ -2392,7 +2527,7 @@ export default function App() {
               <div>
                 <label
                   htmlFor="reg-email"
-                  className="block text-sm font-medium text-slate-700 mb-1.5"
+                  className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5"
                 >
                   Email
                 </label>
@@ -2410,7 +2545,7 @@ export default function App() {
               <div>
                 <label
                   htmlFor="reg-password"
-                  className="block text-sm font-medium text-slate-700 mb-1.5"
+                  className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5"
                 >
                   Password
                 </label>
@@ -2428,7 +2563,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 px-2 py-0.5 text-xs font-medium text-slate-500 hover:text-slate-800 cursor-pointer"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 px-2 py-0.5 text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer"
                   >
                     {showPassword ? "Hide" : "Show"}
                   </button>
@@ -2444,7 +2579,7 @@ export default function App() {
               <div>
                 <label
                   htmlFor="username"
-                  className="block text-sm font-medium text-slate-700 mb-1.5"
+                  className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5"
                 >
                   {requestedChat ? "Email" : "Username"}
                 </label>
@@ -2462,7 +2597,7 @@ export default function App() {
               <div>
                 <label
                   htmlFor="password"
-                  className="block text-sm font-medium text-slate-700 mb-1.5"
+                  className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5"
                 >
                   Password
                 </label>
@@ -2479,7 +2614,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 px-2 py-0.5 text-xs font-medium text-slate-500 hover:text-slate-800 cursor-pointer"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 px-2 py-0.5 text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer"
                   >
                     {showPassword ? "Hide" : "Show"}
                   </button>
@@ -2493,8 +2628,8 @@ export default function App() {
           )}
 
           {!requestedChat && (
-            <div className="mt-6 pt-5 border-t border-slate-200">
-              <p className="text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2.5">
+            <div className="mt-6 pt-5 border-t border-slate-200 dark:border-slate-800">
+              <p className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-2.5">
                 Demo Inventory Accounts (Click to Fill)
               </p>
               <div className="grid grid-cols-1 gap-2">
@@ -2502,42 +2637,42 @@ export default function App() {
                   type="button"
                   onClick={() => quickFillAccount("admin", "admin123")}
                   className={`flex items-center justify-between px-3 py-2 rounded-lg border text-left text-xs transition cursor-pointer ${username === "admin"
-                    ? "bg-blue-50 border-blue-400 text-blue-900"
-                    : "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100"
+                    ? "bg-blue-50 dark:bg-blue-950/50 border-blue-400 text-blue-900 dark:text-blue-200"
+                    : "bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
                     }`}
                 >
                   <span>
                     <strong>Admin</strong> (<code>admin</code> / <code>admin123</code>)
                   </span>
-                  <span className="text-blue-700 font-medium">Full Access</span>
+                  <span className="text-blue-700 dark:text-blue-300 font-medium">Full Access</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => quickFillAccount("user1", "guest123")}
                   className={`flex items-center justify-between px-3 py-2 rounded-lg border text-left text-xs transition cursor-pointer ${username === "user1"
-                    ? "bg-emerald-50 border-emerald-400 text-emerald-900"
-                    : "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100"
+                    ? "bg-emerald-50 dark:bg-emerald-950/50 border-emerald-400 text-emerald-900 dark:text-emerald-200"
+                    : "bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
                     }`}
                 >
                   <span>
                     <strong>User 1 (Guest)</strong> (<code>user1</code> /{" "}
                     <code>guest123</code>)
                   </span>
-                  <span className="text-emerald-700 font-medium">View + Add</span>
+                  <span className="text-emerald-700 dark:text-emerald-300 font-medium">View + Add</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => quickFillAccount("user2", "guest123")}
                   className={`flex items-center justify-between px-3 py-2 rounded-lg border text-left text-xs transition cursor-pointer ${username === "user2"
-                    ? "bg-amber-50 border-amber-400 text-amber-900"
-                    : "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100"
+                    ? "bg-amber-50 dark:bg-amber-950/50 border-amber-400 text-amber-900 dark:text-amber-200"
+                    : "bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
                     }`}
                 >
                   <span>
                     <strong>User 2 (Viewer)</strong> (<code>user2</code> /{" "}
                     <code>guest123</code>)
                   </span>
-                  <span className="text-amber-700 font-medium">View Only</span>
+                  <span className="text-amber-700 dark:text-amber-300 font-medium">View Only</span>
                 </button>
               </div>
               <p className="mt-2.5 text-[11px] text-slate-400 text-center">
@@ -2546,7 +2681,7 @@ export default function App() {
               <div className="mt-3 text-center">
                 <a
                   href="/api-tester"
-                  className="text-xs font-medium text-blue-600 hover:underline"
+                  className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline"
                 >
                   Open API Testing Lab (/api-tester)
                 </a>
@@ -2580,12 +2715,12 @@ export default function App() {
       normalized === "error";
 
     const pillClasses = isOk
-      ? "bg-emerald-50 text-emerald-800 border-emerald-200"
+      ? "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800"
       : isWarn
-        ? "bg-amber-50 text-amber-800 border-amber-200"
+        ? "bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800"
         : isErr
-          ? "bg-red-50 text-red-800 border-red-200"
-          : "bg-slate-100 text-slate-700 border-slate-200";
+          ? "bg-red-50 dark:bg-red-950/50 text-red-800 dark:text-red-300 border-red-200 dark:border-red-800"
+          : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800";
     const dotClasses = isOk
       ? "bg-emerald-500"
       : isWarn
@@ -2611,17 +2746,17 @@ export default function App() {
           {[1, 2, 3, 4].map((idx) => (
             <div
               key={idx}
-              className="p-4 rounded-xl border border-slate-200 bg-slate-50/80 animate-pulse space-y-2.5"
+              className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/70 animate-pulse space-y-2.5"
             >
-              <div className="h-3 w-24 rounded bg-slate-200" />
-              <div className="h-6 w-20 rounded bg-slate-200" />
-              <div className="h-2.5 w-32 rounded bg-slate-200" />
+              <div className="h-3 w-24 rounded bg-slate-200 dark:bg-slate-700" />
+              <div className="h-6 w-20 rounded bg-slate-200 dark:bg-slate-700" />
+              <div className="h-2.5 w-32 rounded bg-slate-200 dark:bg-slate-700" />
             </div>
           ))}
         </div>
-        <div className="p-8 rounded-xl border border-slate-200 bg-slate-50/60 text-center">
-          <div className="w-6 h-6 mx-auto mb-2.5 rounded-full border-2 border-slate-300 border-t-blue-600 animate-spin" />
-          <p className="text-sm font-medium text-slate-700">{label}</p>
+        <div className="p-8 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/50 text-center">
+          <div className="w-6 h-6 mx-auto mb-2.5 rounded-full border-2 border-slate-300 dark:border-slate-700 border-t-blue-600 animate-spin" />
+          <p className="text-sm font-medium text-slate-700 dark:text-slate-300">{label}</p>
         </div>
       </div>
     );
@@ -2629,15 +2764,15 @@ export default function App() {
 
   function renderArchErrorState(title, errText, onRetry) {
     return (
-      <div className="p-6 rounded-xl border border-red-200 bg-red-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="p-6 rounded-xl border border-red-200 dark:border-red-800 bg-red-50/70 dark:bg-red-950/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <p className="text-sm font-semibold text-red-900">{title}</p>
-          <p className="text-xs text-red-700 mt-1">{errText}</p>
+          <p className="text-sm font-semibold text-red-900 dark:text-red-200">{title}</p>
+          <p className="text-xs text-red-700 dark:text-red-300 mt-1">{errText}</p>
         </div>
         <button
           type="button"
           onClick={onRetry}
-          className="px-4 py-2 rounded-lg text-xs font-semibold bg-white text-red-700 border border-red-300 hover:bg-red-50 transition cursor-pointer shrink-0"
+          className="px-4 py-2 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 text-red-700 dark:text-red-300 border border-red-300 dark:border-red-700 hover:bg-red-50 dark:hover:bg-red-950/70 transition cursor-pointer shrink-0"
         >
           Retry Request
         </button>
@@ -2647,12 +2782,12 @@ export default function App() {
 
   function renderDiagramFlow(steps, caption) {
     return (
-      <section className="p-5 rounded-xl bg-slate-50/80 border border-slate-200 mb-6">
+      <section className="p-5 rounded-xl bg-slate-50/80 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-800 mb-6">
         <div className="flex items-center justify-between gap-2 mb-3.5">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
             Architecture Request Flow
           </h2>
-          <span className="text-[11px] font-medium text-slate-500">
+          <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
             {steps.length}-Stage Pipeline
           </span>
         </div>
@@ -2661,12 +2796,12 @@ export default function App() {
             <div key={step.title} className="relative flex items-stretch">
               <div
                 className={`w-full p-3.5 rounded-xl border text-left shadow-2xs flex flex-col justify-between ${step.tone === "blue"
-                    ? "bg-blue-50/90 border-blue-200 text-blue-950"
+                    ? "bg-blue-50/90 dark:bg-blue-950/60 border-blue-200 dark:border-blue-800 text-blue-950 dark:text-blue-200"
                     : step.tone === "emerald"
-                      ? "bg-emerald-50/90 border-emerald-200 text-emerald-950"
+                      ? "bg-emerald-50/90 dark:bg-emerald-950/60 border-emerald-200 dark:border-emerald-800 text-emerald-950 dark:text-emerald-200"
                       : step.tone === "amber"
-                        ? "bg-amber-50/90 border-amber-200 text-amber-950"
-                        : "bg-white border-slate-200 text-slate-900"
+                        ? "bg-amber-50/90 dark:bg-amber-950/60 border-amber-200 dark:border-amber-800 text-amber-950 dark:text-amber-200"
+                        : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100"
                   }`}
               >
                 <div className="flex items-center justify-between gap-2 mb-1.5">
@@ -2688,7 +2823,7 @@ export default function App() {
           ))}
         </div>
         {caption && (
-          <p className="text-xs text-slate-600 leading-relaxed mt-3.5 pt-3 border-t border-slate-200/80">
+          <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mt-3.5 pt-3 border-t border-slate-200/80 dark:border-slate-800/80">
             {caption}
           </p>
         )}
@@ -2705,10 +2840,10 @@ export default function App() {
       >
         <div
           onClick={(e) => e.stopPropagation()}
-          className="gsap-modal w-full max-w-xl max-h-[90vh] overflow-y-auto bg-white rounded-xl shadow-xl border border-slate-200 p-6"
+          className="gsap-modal w-full max-w-xl max-h-[90vh] overflow-y-auto bg-white dark:bg-slate-900 rounded-xl shadow-xl border border-slate-200 dark:border-slate-800 p-6"
         >
-          <div className="flex items-center justify-between pb-3 mb-4 border-b border-slate-200">
-            <h2 className="text-lg font-bold text-slate-900">
+          <div className="flex items-center justify-between pb-3 mb-4 border-b border-slate-200 dark:border-slate-800">
+            <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
               {modal === "add" && "Add New Item"}
               {modal === "bulk_add" && "Bulk Add Items"}
               {modal === "edit" && `Edit Item #${editingItemId} (PUT / PATCH)`}
@@ -2718,7 +2853,7 @@ export default function App() {
               type="button"
               onClick={closeModal}
               aria-label="Close modal"
-              className="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center cursor-pointer"
+              className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-400 font-bold flex items-center justify-center cursor-pointer"
             >
               ×
             </button>
@@ -2730,7 +2865,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setModalError("")}
-                className="text-red-500 hover:text-red-800 font-bold cursor-pointer"
+                className="text-red-500 dark:text-red-400 hover:text-red-800 font-bold cursor-pointer"
                 aria-label="Dismiss error"
               >
                 ×
@@ -2743,7 +2878,7 @@ export default function App() {
               <div>
                 <label
                   htmlFor="name"
-                  className="block text-sm font-medium text-slate-700 mb-1.5"
+                  className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5"
                 >
                   Item Name
                 </label>
@@ -2760,7 +2895,7 @@ export default function App() {
               <div>
                 <label
                   htmlFor="price"
-                  className="block text-sm font-medium text-slate-700 mb-1.5"
+                  className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5"
                 >
                   Price ($)
                 </label>
@@ -2779,7 +2914,7 @@ export default function App() {
               <div>
                 <label
                   htmlFor="quantity"
-                  className="block text-sm font-medium text-slate-700 mb-1.5"
+                  className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5"
                 >
                   Quantity
                 </label>
@@ -2814,7 +2949,7 @@ export default function App() {
               <div>
                 <label
                   htmlFor="edit-name"
-                  className="block text-sm font-medium text-slate-700 mb-1.5"
+                  className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5"
                 >
                   Item Name
                 </label>
@@ -2831,7 +2966,7 @@ export default function App() {
               <div>
                 <label
                   htmlFor="edit-price"
-                  className="block text-sm font-medium text-slate-700 mb-1.5"
+                  className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5"
                 >
                   Price ($)
                 </label>
@@ -2850,7 +2985,7 @@ export default function App() {
               <div>
                 <label
                   htmlFor="edit-quantity"
-                  className="block text-sm font-medium text-slate-700 mb-1.5"
+                  className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5"
                 >
                   Quantity
                 </label>
@@ -2865,7 +3000,7 @@ export default function App() {
                 />
               </div>
 
-              <p className="text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
+              <p className="text-xs text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2">
                 Changing 1–2 fields sends a <code>PATCH</code> request; changing all 3 fields (or saving unchanged) sends a <code>PUT</code> request.
               </p>
 
@@ -2886,7 +3021,7 @@ export default function App() {
 
           {modal === "image_upload" && (
             <div className="space-y-4">
-              <p className="text-xs text-slate-600">
+              <p className="text-xs text-slate-600 dark:text-slate-400">
                 Uploads an image file (<code>.png</code>, <code>.jpg</code>, <code>.jpeg</code>, <code>.gif</code>, <code>.webp</code>, max 2 MB) to{" "}
                 <code>POST /api/upload</code>, where the Python server reads the binary <code>bytes</code> buffer and saves it to <code>uploads/</code>.
               </p>
@@ -2911,8 +3046,8 @@ export default function App() {
                 </div>
               </form>
 
-              <div className="pt-3 border-t border-slate-200">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-600 mb-2">
+              <div className="pt-3 border-t border-slate-200 dark:border-slate-800">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-2">
                   Uploaded Images ({uploadedImages.length})
                 </h3>
                 {uploadedImages.length > 0 ? (
@@ -2920,24 +3055,24 @@ export default function App() {
                     {uploadedImages.map((img) => (
                       <div
                         key={img.filename}
-                        className="border border-slate-200 rounded-lg p-2 bg-slate-50 text-center"
+                        className="border border-slate-200 dark:border-slate-800 rounded-lg p-2 bg-slate-50 dark:bg-slate-800/60 text-center"
                       >
                         <img
                           src={img.url}
                           alt={img.filename}
-                          className="w-full h-24 object-cover rounded mb-1.5 border border-slate-200 bg-white"
+                          className="w-full h-24 object-cover rounded mb-1.5 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900"
                         />
-                        <p className="text-[11px] font-medium text-slate-700 truncate" title={img.filename}>
+                        <p className="text-[11px] font-medium text-slate-700 dark:text-slate-300 truncate" title={img.filename}>
                           {img.filename}
                         </p>
-                        <p className="text-[10px] text-slate-500">
+                        <p className="text-[10px] text-slate-500 dark:text-slate-400">
                           {img.size_bytes} bytes
                         </p>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     No images uploaded yet.
                   </p>
                 )}
@@ -2949,58 +3084,58 @@ export default function App() {
             <div>
               <form
                 onSubmit={handleBulkFileUpload}
-                className="bg-slate-50 border border-slate-200 rounded-lg p-4 mb-4"
+                className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-lg p-4 mb-4"
               >
-                <h3 className="text-sm font-semibold text-slate-800 mb-2">
+                <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200 mb-2">
                   Upload JSON or Excel File
                 </h3>
-                <p className="text-xs text-slate-600 mb-1.5">
+                <p className="text-xs text-slate-600 dark:text-slate-400 mb-1.5">
                   <strong>JSON format:</strong> array of objects with{" "}
-                  <code className="bg-slate-200/70 px-1 rounded">name</code>,{" "}
-                  <code className="bg-slate-200/70 px-1 rounded">price</code>,{" "}
-                  <code className="bg-slate-200/70 px-1 rounded">quantity</code>.
+                  <code className="bg-slate-200/70 dark:bg-slate-700/70 px-1 rounded">name</code>,{" "}
+                  <code className="bg-slate-200/70 dark:bg-slate-700/70 px-1 rounded">price</code>,{" "}
+                  <code className="bg-slate-200/70 dark:bg-slate-700/70 px-1 rounded">quantity</code>.
                 </p>
-                <p className="text-xs text-slate-600 mb-2">
+                <p className="text-xs text-slate-600 dark:text-slate-400 mb-2">
                   <strong>
-                    Excel format (<code className="bg-slate-200/70 px-1 rounded">.xlsx</code> /{" "}
-                    <code className="bg-slate-200/70 px-1 rounded">.xls</code>):
+                    Excel format (<code className="bg-slate-200/70 dark:bg-slate-700/70 px-1 rounded">.xlsx</code> /{" "}
+                    <code className="bg-slate-200/70 dark:bg-slate-700/70 px-1 rounded">.xls</code>):
                   </strong>{" "}
                   put these 3 columns on the first sheet:
                 </p>
-                <table className="w-full border-collapse bg-white text-xs mb-3">
+                <table className="w-full border-collapse bg-white dark:bg-slate-900 text-xs mb-3">
                   <thead>
-                    <tr className="bg-slate-100">
-                      <th className="border border-slate-300 px-2.5 py-1.5 text-left">
+                    <tr className="bg-slate-100 dark:bg-slate-800">
+                      <th className="border border-slate-300 dark:border-slate-700 px-2.5 py-1.5 text-left">
                         Item Name
                       </th>
-                      <th className="border border-slate-300 px-2.5 py-1.5 text-left">
+                      <th className="border border-slate-300 dark:border-slate-700 px-2.5 py-1.5 text-left">
                         Price
                       </th>
-                      <th className="border border-slate-300 px-2.5 py-1.5 text-left">
+                      <th className="border border-slate-300 dark:border-slate-700 px-2.5 py-1.5 text-left">
                         Quantity
                       </th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr>
-                      <td className="border border-slate-300 px-2.5 py-1.5">
+                      <td className="border border-slate-300 dark:border-slate-700 px-2.5 py-1.5">
                         HDMI Cable
                       </td>
-                      <td className="border border-slate-300 px-2.5 py-1.5">
+                      <td className="border border-slate-300 dark:border-slate-700 px-2.5 py-1.5">
                         12.50
                       </td>
-                      <td className="border border-slate-300 px-2.5 py-1.5">
+                      <td className="border border-slate-300 dark:border-slate-700 px-2.5 py-1.5">
                         25
                       </td>
                     </tr>
                     <tr>
-                      <td className="border border-slate-300 px-2.5 py-1.5">
+                      <td className="border border-slate-300 dark:border-slate-700 px-2.5 py-1.5">
                         Laptop Stand
                       </td>
-                      <td className="border border-slate-300 px-2.5 py-1.5">
+                      <td className="border border-slate-300 dark:border-slate-700 px-2.5 py-1.5">
                         34.99
                       </td>
-                      <td className="border border-slate-300 px-2.5 py-1.5">
+                      <td className="border border-slate-300 dark:border-slate-700 px-2.5 py-1.5">
                         10
                       </td>
                     </tr>
@@ -3016,11 +3151,11 @@ export default function App() {
                   onDragLeave={() => setIsDraggingFile(false)}
                   onDrop={handleFileDrop}
                   className={`block mb-3 p-4 border-2 border-dashed rounded-lg text-center transition cursor-pointer ${isDraggingFile
-                    ? "border-blue-500 bg-blue-50"
-                    : "border-slate-300 bg-white hover:border-blue-400 hover:bg-slate-50"
+                    ? "border-blue-500 bg-blue-50 dark:bg-blue-950/50"
+                    : "border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-blue-400 hover:bg-slate-50 dark:hover:bg-slate-800/70"
                     }`}
                 >
-                  <p className="text-xs font-medium text-slate-700">
+                  <p className="text-xs font-medium text-slate-700 dark:text-slate-300">
                     {uploadFile
                       ? `${uploadFile.name} (${Math.max(1, Math.round(uploadFile.size / 1024))} KB)`
                       : "Drag & drop your .json, .xlsx, or .xls file here, or click to browse"}
@@ -3049,16 +3184,16 @@ export default function App() {
               </div>
 
               <div className="flex items-center justify-between gap-2 mb-2">
-                <p className="text-xs text-slate-600">
+                <p className="text-xs text-slate-600 dark:text-slate-400">
                   One item per line:{" "}
-                  <code className="bg-slate-100 px-1.5 py-0.5 rounded">
+                  <code className="bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">
                     Item Name, Price, Quantity
                   </code>
                 </p>
                 <button
                   type="button"
                   onClick={fillSampleBulkText}
-                  className="text-xs font-medium text-blue-600 hover:underline cursor-pointer"
+                  className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
                 >
                   Fill Sample Rows
                 </button>
@@ -3103,13 +3238,13 @@ export default function App() {
     const navBtnClass = (active) =>
       `w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-sm font-medium transition cursor-pointer ${active
         ? "bg-blue-600 text-white shadow-xs"
-        : "text-slate-700 hover:bg-slate-100 hover:text-slate-900"
+        : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100"
       }`;
 
     const subNavClass = (active) =>
       `w-full flex items-center justify-between gap-2 pl-8 pr-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer ${active
-        ? "bg-blue-50 text-blue-700 border border-blue-200"
-        : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+        ? "bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800"
+        : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100"
       }`;
 
     const unreadCount = Number(notificationsData?.unread_count || 0);
@@ -3119,20 +3254,20 @@ export default function App() {
     return (
       <div
         ref={appRootRef}
-        className="min-h-screen bg-slate-50 text-slate-900 flex flex-col lg:flex-row"
+        className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col lg:flex-row"
       >
         {/* Persistent Sidebar Navigation */}
-        <aside className="w-full lg:w-64 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto shrink-0 bg-white border-b lg:border-b-0 lg:border-r border-slate-200 flex flex-col justify-between">
+        <aside className="w-full lg:w-64 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto shrink-0 bg-white dark:bg-slate-900 border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-slate-800 flex flex-col justify-between">
           <div className="p-4">
-            <div className="flex items-center justify-between gap-2 pb-4 border-b border-slate-200">
+            <div className="flex items-center justify-between gap-2 pb-4 border-b border-slate-200 dark:border-slate-800">
               <div>
-                <p className="text-sm font-bold text-slate-900">
+                <p className="text-sm font-bold text-slate-900 dark:text-slate-100">
                   {settingsData?.settings?.site_name || "Inventory Hub"}
                 </p>
-                <p className="text-[11px] text-slate-500">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
                   Monolith • Microservices • Cron
                 </p>
-                <span className="mt-1.5 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[10px] font-semibold text-emerald-700">
+                <span className="mt-1.5 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
                   Role: {user.role}
                 </span>
@@ -3140,7 +3275,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen((prev) => !prev)}
-                className="lg:hidden px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-medium text-slate-700 hover:bg-slate-100 cursor-pointer"
+                className="lg:hidden px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
               >
                 {mobileMenuOpen ? "Close" : "Menu"}
               </button>
@@ -3195,12 +3330,12 @@ export default function App() {
                       onClick={() => setArchMenuOpen((prev) => !prev)}
                       aria-expanded={archMenuOpen}
                       className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-sm font-medium transition cursor-pointer ${isArchView
-                          ? "bg-slate-100 text-slate-900"
-                          : "text-slate-700 hover:bg-slate-100 hover:text-slate-900"
+                          ? "bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100"
+                          : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100"
                         }`}
                     >
                       <span>Architecture</span>
-                      <span className="text-xs text-slate-500">
+                      <span className="text-xs text-slate-500 dark:text-slate-400">
                         {archMenuOpen ? "▾" : "▸"}
                       </span>
                     </button>
@@ -3252,8 +3387,8 @@ export default function App() {
                     {unreadCount > 0 && (
                       <span
                         className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${view === "notifications"
-                            ? "bg-white text-blue-700"
-                            : "bg-red-100 text-red-700"
+                            ? "bg-white dark:bg-slate-900 text-blue-700 dark:text-blue-300"
+                            : "bg-red-100 dark:bg-red-900/50 text-red-700 dark:text-red-300"
                           }`}
                       >
                         {unreadCount}
@@ -3275,7 +3410,7 @@ export default function App() {
               </a>
 
               {hasInventoryRole && (
-                <div className="pt-4 mt-4 border-t border-slate-200 space-y-1">
+                <div className="pt-4 mt-4 border-t border-slate-200 dark:border-slate-800 space-y-1">
                   <p className="px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                     Tools
                   </p>
@@ -3303,7 +3438,7 @@ export default function App() {
                   )}
                   <a
                     href="/api-tester"
-                    className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition"
+                    className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100 transition"
                   >
                     <span>API Tester</span>
                   </a>
@@ -3313,17 +3448,21 @@ export default function App() {
           </div>
 
           <div
-            className={`${mobileMenuOpen ? "block" : "hidden"} lg:block p-4 border-t border-slate-200 bg-slate-50/70 space-y-3`}
+            className={`${mobileMenuOpen ? "block" : "hidden"} lg:block p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/60 space-y-3`}
           >
             <div className="text-xs">
               <p className="text-[11px] text-slate-400 mb-0.5">Signed in as</p>
-              <p className="font-semibold text-slate-900 truncate">
+              <p className="font-semibold text-slate-900 dark:text-slate-100 truncate">
                 {user.username}
                 <span className={roleBadge}>{user.role}</span>
               </p>
               {user.email && (
-                <p className="text-slate-500 truncate mt-0.5">{user.email}</p>
+                <p className="text-slate-500 dark:text-slate-400 truncate mt-0.5">{user.email}</p>
               )}
+            </div>
+            <div className="flex items-center justify-between gap-2 pt-1">
+              <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Theme</span>
+              {renderThemeSwitcher(true)}
             </div>
             <button onClick={handleLogout} className={`${btnLogout} w-full`}>
               Logout
@@ -3333,14 +3472,14 @@ export default function App() {
 
         {/* Main Workspace Content */}
         <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8">
-          <div className="gsap-card w-full bg-white p-5 sm:p-7 rounded-2xl shadow-xs border border-slate-200">
-            <header className="pb-5 mb-6 border-b border-slate-200 flex flex-wrap items-start justify-between gap-4">
+          <div className="gsap-card w-full bg-white dark:bg-slate-900 p-5 sm:p-7 rounded-2xl shadow-xs border border-slate-200 dark:border-slate-800">
+            <header className="pb-5 mb-6 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-start justify-between gap-4">
               <div>
-                <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+                <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
                   {title}
                 </h1>
                 {subtitle && (
-                  <p className="text-sm text-slate-500 mt-1">{subtitle}</p>
+                  <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">{subtitle}</p>
                 )}
               </div>
               {headerRight && (
@@ -3365,13 +3504,13 @@ export default function App() {
       <>
 
         {/* Validation Rules Info */}
-        <div className="mb-5 p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+        <div className="mb-5 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-400">
           <div>
-            <strong className="text-slate-800">Validation Rules:</strong>{" "}
+            <strong className="text-slate-800 dark:text-slate-200">Validation Rules:</strong>{" "}
             <code>.pdf</code> extension • <code>application/pdf</code> MIME type • Valid <code>%PDF-</code> signature • Max size <strong>5 MB</strong>
           </div>
           {(pdfFile || pdfResult) && (
-            <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium">
+            <span className="px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 font-medium">
               Active: {pdfFile ? pdfFile.name : pdfResult.filename} (
               {formatFileSize(pdfFile ? pdfFile.size : pdfResult.size_bytes)})
             </span>
@@ -3384,7 +3523,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setPdfError("")}
-              className="text-red-500 hover:text-red-800 font-bold cursor-pointer"
+              className="text-red-500 dark:text-red-400 hover:text-red-800 font-bold cursor-pointer"
               aria-label="Dismiss PDF error"
             >
               ×
@@ -3393,14 +3532,14 @@ export default function App() {
         )}
 
         {pdfWarning && (
-          <div className="gsap-alert mb-4 p-3 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 text-sm flex items-center justify-between gap-2">
+          <div className="gsap-alert mb-4 p-3 rounded-lg bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200 text-sm flex items-center justify-between gap-2">
             <span>
               <strong>Warning:</strong> {pdfWarning}
             </span>
             <button
               type="button"
               onClick={() => setPdfWarning("")}
-              className="text-amber-700 hover:text-amber-950 font-bold cursor-pointer"
+              className="text-amber-700 dark:text-amber-300 hover:text-amber-950 font-bold cursor-pointer"
               aria-label="Dismiss PDF warning"
             >
               ×
@@ -3420,16 +3559,16 @@ export default function App() {
               onDragLeave={() => setIsDraggingPdf(false)}
               onDrop={handlePdfDrop}
               className={`block p-6 border-2 border-dashed rounded-xl text-center transition cursor-pointer ${isDraggingPdf
-                ? "border-blue-500 bg-blue-50"
-                : "border-slate-300 bg-slate-50/60 hover:border-blue-400 hover:bg-slate-50"
+                ? "border-blue-500 bg-blue-50 dark:bg-blue-950/50"
+                : "border-slate-300 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/50 hover:border-blue-400 hover:bg-slate-50 dark:hover:bg-slate-800/70"
                 }`}
             >
-              <p className="text-sm font-semibold text-slate-800">
+              <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
                 {pdfFile
                   ? `${pdfFile.name} (${formatFileSize(pdfFile.size)})`
                   : "Drag & drop a PDF file here, or click to browse"}
               </p>
-              <p className="text-xs text-slate-500 mt-1">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                 Standard PDF up to 5 MB — previews live and extracts text, metadata &amp; key-value pairs
               </p>
               <input
@@ -3469,23 +3608,23 @@ export default function App() {
           </div>
 
           {/* Uploaded PDFs History */}
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 flex flex-col">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-4 flex flex-col">
             <div className="flex items-center justify-between gap-2 mb-2.5">
-              <h2 className="text-sm font-semibold text-slate-800">
+              <h2 className="text-sm font-semibold text-slate-800 dark:text-slate-200">
                 Uploaded PDFs ({pdfHistory.length})
               </h2>
               <button
                 type="button"
                 onClick={loadPdfHistory}
                 disabled={isLoadingPdfHistory}
-                className="text-xs font-medium text-blue-600 hover:underline cursor-pointer disabled:opacity-50"
+                className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline cursor-pointer disabled:opacity-50"
               >
                 {isLoadingPdfHistory ? "Refreshing..." : "Refresh"}
               </button>
             </div>
             <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
               {isLoadingPdfHistory && pdfHistory.length === 0 ? (
-                <p className="text-xs text-slate-500 py-6 text-center">
+                <p className="text-xs text-slate-500 dark:text-slate-400 py-6 text-center">
                   Loading uploaded PDFs...
                 </p>
               ) : pdfHistory.length > 0 ? (
@@ -3497,19 +3636,19 @@ export default function App() {
                       type="button"
                       onClick={() => handleSelectPdfHistory(row)}
                       className={`w-full text-left p-2.5 rounded-lg border transition cursor-pointer flex items-center justify-between gap-3 ${isSelected
-                        ? "bg-blue-50 border-blue-400 text-blue-950 shadow-xs"
-                        : "bg-white border-slate-200 hover:border-blue-300 hover:bg-slate-50"
+                        ? "bg-blue-50 dark:bg-blue-950/50 border-blue-400 text-blue-950 dark:text-blue-200 shadow-xs"
+                        : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-blue-300 hover:bg-slate-50 dark:hover:bg-slate-800/70"
                         }`}
                     >
                       <div className="min-w-0">
-                        <p className="text-xs font-semibold text-slate-900 truncate">
+                        <p className="text-xs font-semibold text-slate-900 dark:text-slate-100 truncate">
                           {row.filename}
                         </p>
-                        <p className="text-[11px] text-slate-500 mt-0.5">
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                           {formatFileSize(row.size_bytes)} • {row.uploaded_at}
                         </p>
                       </div>
-                      <span className="shrink-0 px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-700 border border-slate-200">
+                      <span className="shrink-0 px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800">
                         {row.page_count}p
                       </span>
                     </button>
@@ -3527,9 +3666,9 @@ export default function App() {
         {/* Live Preview + Extracted Text/Data Side by Side */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           {/* Live Preview */}
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 flex flex-col">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-4 flex flex-col">
             <div className="flex items-center justify-between gap-2 mb-3">
-              <h2 className="text-sm font-semibold text-slate-800">
+              <h2 className="text-sm font-semibold text-slate-800 dark:text-slate-200">
                 Live PDF Preview
               </h2>
               {pdfPreviewUrl && (
@@ -3537,7 +3676,7 @@ export default function App() {
                   href={pdfPreviewUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-xs font-medium text-blue-600 hover:underline"
+                  className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline"
                 >
                   Open in New Tab ↗
                 </a>
@@ -3547,33 +3686,33 @@ export default function App() {
               <iframe
                 src={pdfPreviewUrl}
                 title="Live PDF Preview"
-                className="w-full h-[520px] rounded-lg border border-slate-200 bg-white"
+                className="w-full h-[520px] rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900"
               />
             ) : (
-              <div className="flex-1 min-h-[360px] rounded-lg border border-dashed border-slate-300 bg-white flex items-center justify-center p-6 text-center text-sm text-slate-400">
+              <div className="flex-1 min-h-[360px] rounded-lg border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 flex items-center justify-center p-6 text-center text-sm text-slate-400">
                 Upload a valid PDF file (≤ 5 MB) to see its live preview here.
               </div>
             )}
           </div>
 
           {/* Extracted Text & Structured Data */}
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 flex flex-col">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-4 flex flex-col">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <h2 className="text-sm font-semibold text-slate-800">
+              <h2 className="text-sm font-semibold text-slate-800 dark:text-slate-200">
                 Extracted Text &amp; Data
               </h2>
               {pdfResult && (
                 <div className="flex flex-wrap gap-1.5">
                   <button
                     type="button"
-                    className="px-2.5 py-1 rounded-md text-xs font-medium bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 cursor-pointer"
+                    className="px-2.5 py-1 rounded-md text-xs font-medium bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                     onClick={() => handleCopyToken(pdfResult.full_text || "", "pdf-text")}
                   >
                     {copiedKey === "pdf-text" ? "Copied" : "Copy Text"}
                   </button>
                   <button
                     type="button"
-                    className="px-2.5 py-1 rounded-md text-xs font-medium bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 cursor-pointer"
+                    className="px-2.5 py-1 rounded-md text-xs font-medium bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                     onClick={() =>
                       downloadExtractedFile(
                         pdfResult.full_text || "",
@@ -3586,7 +3725,7 @@ export default function App() {
                   </button>
                   <button
                     type="button"
-                    className="px-2.5 py-1 rounded-md text-xs font-medium bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 cursor-pointer"
+                    className="px-2.5 py-1 rounded-md text-xs font-medium bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                     onClick={() =>
                       downloadExtractedFile(
                         JSON.stringify(pdfResult, null, 2),
@@ -3602,35 +3741,35 @@ export default function App() {
             </div>
 
             {isExtractingPdf ? (
-              <div className="flex-1 min-h-[360px] rounded-lg border border-slate-200 bg-white flex flex-col items-center justify-center text-sm text-slate-500">
-                <div className="w-6 h-6 mb-2 rounded-full border-2 border-slate-200 border-t-blue-600 animate-spin" />
+              <div className="flex-1 min-h-[360px] rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col items-center justify-center text-sm text-slate-500 dark:text-slate-400">
+                <div className="w-6 h-6 mb-2 rounded-full border-2 border-slate-200 dark:border-slate-800 border-t-blue-600 animate-spin" />
                 Extracting PDF text and structured data...
               </div>
             ) : pdfResult ? (
               <div className="space-y-3 flex-1 flex flex-col">
                 {/* Metrics */}
                 <div className="grid grid-cols-4 gap-2">
-                  <div className="bg-white border border-slate-200 rounded-lg p-2.5 text-center">
-                    <p className="text-[11px] text-slate-500">Pages</p>
-                    <p className="text-base font-bold text-slate-900">
+                  <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-2.5 text-center">
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">Pages</p>
+                    <p className="text-base font-bold text-slate-900 dark:text-slate-100">
                       {pdfResult.page_count}
                     </p>
                   </div>
-                  <div className="bg-white border border-slate-200 rounded-lg p-2.5 text-center">
-                    <p className="text-[11px] text-slate-500">Words</p>
-                    <p className="text-base font-bold text-slate-900">
+                  <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-2.5 text-center">
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">Words</p>
+                    <p className="text-base font-bold text-slate-900 dark:text-slate-100">
                       {pdfResult.word_count}
                     </p>
                   </div>
-                  <div className="bg-white border border-slate-200 rounded-lg p-2.5 text-center">
-                    <p className="text-[11px] text-slate-500">Chars</p>
-                    <p className="text-base font-bold text-slate-900">
+                  <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-2.5 text-center">
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">Chars</p>
+                    <p className="text-base font-bold text-slate-900 dark:text-slate-100">
                       {pdfResult.char_count}
                     </p>
                   </div>
-                  <div className="bg-white border border-slate-200 rounded-lg p-2.5 text-center">
-                    <p className="text-[11px] text-slate-500">Size</p>
-                    <p className="text-base font-bold text-slate-900">
+                  <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-2.5 text-center">
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">Size</p>
+                    <p className="text-base font-bold text-slate-900 dark:text-slate-100">
                       {formatFileSize(pdfResult.size_bytes)}
                     </p>
                   </div>
@@ -3652,7 +3791,7 @@ export default function App() {
                       onClick={() => setPdfTab(tab.id)}
                       className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition ${pdfTab === tab.id
                         ? "bg-slate-800 text-white"
-                        : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-100"
+                        : "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
                         }`}
                     >
                       {tab.label}
@@ -3661,7 +3800,7 @@ export default function App() {
                 </div>
 
                 {pdfTab === "text" && (
-                  <pre className="flex-1 min-h-[380px] max-h-[420px] p-3 rounded-lg bg-white border border-slate-200 text-xs font-mono text-slate-800 whitespace-pre-wrap overflow-y-auto">
+                  <pre className="flex-1 min-h-[380px] max-h-[420px] p-3 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-mono text-slate-800 dark:text-slate-200 whitespace-pre-wrap overflow-y-auto">
                     {pdfResult.full_text || "(No selectable text found in this PDF.)"}
                   </pre>
                 )}
@@ -3671,15 +3810,15 @@ export default function App() {
                     {(pdfResult.pages || []).map((pg) => (
                       <div
                         key={pg.page}
-                        className="p-3 rounded-lg bg-white border border-slate-200"
+                        className="p-3 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800"
                       >
-                        <div className="flex justify-between text-xs font-semibold text-slate-600 mb-1.5">
+                        <div className="flex justify-between text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">
                           <span>Page {pg.page}</span>
                           <span>
                             {pg.line_count} lines • {pg.char_count} chars
                           </span>
                         </div>
-                        <pre className="text-xs font-mono text-slate-800 whitespace-pre-wrap">
+                        <pre className="text-xs font-mono text-slate-800 dark:text-slate-200 whitespace-pre-wrap">
                           {pg.text || "(Empty page or scanned image without embedded text)"}
                         </pre>
                       </div>
@@ -3689,18 +3828,18 @@ export default function App() {
 
                 {pdfTab === "data" && (
                   <div className="space-y-3 max-h-[420px] overflow-y-auto">
-                    <div className="p-3 rounded-lg bg-white border border-slate-200">
-                      <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-600 mb-2">
+                    <div className="p-3 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                      <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-2">
                         PDF Metadata
                       </h3>
                       {Object.keys(pdfResult.metadata || {}).length > 0 ? (
                         <dl className="grid grid-cols-1 gap-1.5 text-xs">
                           {Object.entries(pdfResult.metadata).map(([k, v]) => (
                             <div key={k} className="flex gap-2">
-                              <dt className="font-semibold text-slate-700 capitalize w-24 shrink-0">
+                              <dt className="font-semibold text-slate-700 dark:text-slate-300 capitalize w-24 shrink-0">
                                 {k}:
                               </dt>
-                              <dd className="text-slate-800 break-words">{v}</dd>
+                              <dd className="text-slate-800 dark:text-slate-200 break-words">{v}</dd>
                             </div>
                           ))}
                         </dl>
@@ -3709,14 +3848,14 @@ export default function App() {
                       )}
                     </div>
 
-                    <div className="p-3 rounded-lg bg-white border border-slate-200">
-                      <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-600 mb-2">
+                    <div className="p-3 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                      <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-2">
                         Extracted Key-Value Fields
                       </h3>
                       {(pdfResult.key_values || []).length > 0 ? (
                         <table className="w-full text-xs border-collapse">
                           <thead>
-                            <tr className="border-b border-slate-200 text-left text-slate-500">
+                            <tr className="border-b border-slate-200 dark:border-slate-800 text-left text-slate-500 dark:text-slate-400">
                               <th className="py-1.5 pr-2">Page</th>
                               <th className="py-1.5 pr-2">Field</th>
                               <th className="py-1.5">Value</th>
@@ -3724,14 +3863,14 @@ export default function App() {
                           </thead>
                           <tbody>
                             {pdfResult.key_values.map((kv, idx) => (
-                              <tr key={`${kv.page}-${kv.key}-${idx}`} className="border-b border-slate-100">
+                              <tr key={`${kv.page}-${kv.key}-${idx}`} className="border-b border-slate-100 dark:border-slate-800/80">
                                 <td className="py-1.5 pr-2 font-mono text-slate-400">
                                   p.{kv.page}
                                 </td>
-                                <td className="py-1.5 pr-2 font-semibold text-slate-700">
+                                <td className="py-1.5 pr-2 font-semibold text-slate-700 dark:text-slate-300">
                                   {kv.key}
                                 </td>
-                                <td className="py-1.5 text-slate-800">{kv.value}</td>
+                                <td className="py-1.5 text-slate-800 dark:text-slate-200">{kv.value}</td>
                               </tr>
                             ))}
                           </tbody>
@@ -3746,7 +3885,7 @@ export default function App() {
                 )}
               </div>
             ) : (
-              <div className="flex-1 min-h-[360px] rounded-lg border border-dashed border-slate-300 bg-white flex items-center justify-center p-6 text-center text-sm text-slate-400">
+              <div className="flex-1 min-h-[360px] rounded-lg border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 flex items-center justify-center p-6 text-center text-sm text-slate-400">
                 Extracted text, page breakdown, metadata, and structured fields will appear here.
               </div>
             )}
@@ -3771,10 +3910,10 @@ export default function App() {
           : "";
 
     const statusPillMap = {
-      connected: "bg-emerald-50 text-emerald-700 border border-emerald-200",
-      connecting: "bg-blue-50 text-blue-700 border border-blue-200",
-      reconnecting: "bg-amber-50 text-amber-800 border border-amber-200",
-      disconnected: "bg-slate-100 text-slate-600 border border-slate-200",
+      connected: "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800",
+      connecting: "bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800",
+      reconnecting: "bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800",
+      disconnected: "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-800",
     };
 
     const inviteLink =
@@ -3792,7 +3931,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setChatError("")}
-              className="text-red-500 hover:text-red-800 font-bold cursor-pointer"
+              className="text-red-500 dark:text-red-400 hover:text-red-800 font-bold cursor-pointer"
               aria-label="Dismiss chat error"
             >
               ×
@@ -3805,16 +3944,16 @@ export default function App() {
           <div className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               {/* Create Room Card */}
-              <div className="p-5 rounded-xl border border-slate-200 bg-slate-50">
-                <h2 className="text-base font-bold text-slate-900">Create a Room</h2>
-                <p className="text-xs text-slate-500 mt-1 mb-4">
+              <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60">
+                <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">Create a Room</h2>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-4">
                   Create a Public room (listed in the lobby) or a Private PIN-protected room. Rooms stay open while active and auto-close after 10 minutes empty.
                 </p>
                 <form onSubmit={handleCreateRoom} className="space-y-3">
                   <div>
                     <label
                       htmlFor="new-room-name"
-                      className="block text-xs font-semibold text-slate-700 mb-1"
+                      className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
                     >
                       Room Name
                     </label>
@@ -3830,7 +3969,7 @@ export default function App() {
                     />
                   </div>
                   <div>
-                    <span className="block text-xs font-semibold text-slate-700 mb-1">
+                    <span className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                       Room Visibility
                     </span>
                     <div className="grid grid-cols-2 gap-2">
@@ -3842,7 +3981,7 @@ export default function App() {
                         }}
                         className={`px-3 py-2 rounded-lg text-xs font-semibold border transition cursor-pointer ${!newRoomIsPrivate
                             ? "bg-blue-600 text-white border-blue-600"
-                            : "bg-white text-slate-700 border-slate-300 hover:bg-slate-100"
+                            : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
                           }`}
                       >
                         Public Room
@@ -3852,7 +3991,7 @@ export default function App() {
                         onClick={() => setNewRoomIsPrivate(true)}
                         className={`px-3 py-2 rounded-lg text-xs font-semibold border transition cursor-pointer ${newRoomIsPrivate
                             ? "bg-amber-600 text-white border-amber-600"
-                            : "bg-white text-slate-700 border-slate-300 hover:bg-slate-100"
+                            : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
                           }`}
                       >
                         Private (PIN/Lock)
@@ -3863,7 +4002,7 @@ export default function App() {
                     <div>
                       <label
                         htmlFor="new-room-password"
-                        className="block text-xs font-semibold text-slate-700 mb-1"
+                        className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
                       >
                         Room PIN / Password
                       </label>
@@ -3882,7 +4021,7 @@ export default function App() {
                   <div>
                     <label
                       htmlFor="new-room-code"
-                      className="block text-xs font-semibold text-slate-700 mb-1"
+                      className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
                     >
                       Custom Room Code (Optional)
                     </label>
@@ -3903,17 +4042,17 @@ export default function App() {
               </div>
 
               {/* Join by Room Code Card */}
-              <div className="p-5 rounded-xl border border-slate-200 bg-slate-50 flex flex-col justify-between">
+              <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 flex flex-col justify-between">
                 <div>
-                  <h2 className="text-base font-bold text-slate-900">Join by Room Code</h2>
-                  <p className="text-xs text-slate-500 mt-1 mb-4">
+                  <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">Join by Room Code</h2>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-4">
                     Private rooms are hidden from the public directory—join them here using the room code and PIN/password.
                   </p>
                   <form onSubmit={handleJoinRoomSubmit} className="space-y-3">
                     <div>
                       <label
                         htmlFor="join-room-code"
-                        className="block text-xs font-semibold text-slate-700 mb-1"
+                        className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
                       >
                         Room Code
                       </label>
@@ -3931,7 +4070,7 @@ export default function App() {
                     <div>
                       <label
                         htmlFor="join-room-password"
-                        className="block text-xs font-semibold text-slate-700 mb-1"
+                        className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
                       >
                         PIN / Password (If Private)
                       </label>
@@ -3954,13 +4093,13 @@ export default function App() {
             </div>
 
             {/* Live Public Rooms List */}
-            <div className="p-5 rounded-xl border border-slate-200 bg-white">
+            <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                 <div>
-                  <h2 className="text-base font-bold text-slate-900">
+                  <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
                     Live Public Rooms ({publicRooms.length})
                   </h2>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     Click any room to join immediately. Active participant counts update live.
                   </p>
                 </div>
@@ -3983,18 +4122,18 @@ export default function App() {
                   {publicRooms.map((room) => (
                     <div
                       key={room.room_code}
-                      className="p-4 rounded-xl border border-slate-200 bg-slate-50 flex flex-col justify-between gap-3"
+                      className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 flex flex-col justify-between gap-3"
                     >
                       <div>
                         <div className="flex items-start justify-between gap-2">
-                          <h3 className="text-sm font-bold text-slate-900 break-words">
+                          <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 break-words">
                             {room.room_name}
                           </h3>
-                          <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
+                          <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 shrink-0">
                             {room.active_users || 0} online
                           </span>
                         </div>
-                        <p className="text-xs font-mono text-slate-600 mt-1">
+                        <p className="text-xs font-mono text-slate-600 dark:text-slate-400 mt-1">
                           Code: <strong>{room.room_code}</strong>
                         </p>
                         <p className="text-[11px] text-slate-400 mt-1">
@@ -4012,7 +4151,7 @@ export default function App() {
                   ))}
                 </div>
               ) : (
-                <p className="text-sm text-slate-400 py-8 text-center border border-dashed border-slate-200 rounded-lg">
+                <p className="text-sm text-slate-400 py-8 text-center border border-dashed border-slate-200 dark:border-slate-800 rounded-lg">
                   No public rooms yet. Create one above to get started!
                 </p>
               )}
@@ -4022,20 +4161,20 @@ export default function App() {
           /* Step 3: Active Room Chat (/chat/<room_code>) */
           <div className="space-y-4">
             {/* Room Header Bar */}
-            <div className="p-4 rounded-xl border border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-3">
+            <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="text-lg font-bold text-slate-900">
+                  <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
                     {activeRoomInfo?.room_name || activeRoomCode}
                   </h2>
-                  <span className="px-2.5 py-0.5 rounded-md bg-white border border-slate-300 font-mono text-xs font-semibold text-slate-700">
+                  <span className="px-2.5 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-mono text-xs font-semibold text-slate-700 dark:text-slate-300">
                     {activeRoomCode}
                   </span>
                   {activeRoomInfo && (
                     <span
                       className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${activeRoomInfo.is_private
-                          ? "bg-amber-50 text-amber-800 border-amber-200"
-                          : "bg-blue-50 text-blue-700 border-blue-200"
+                          ? "bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800"
+                          : "bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800"
                         }`}
                     >
                       {activeRoomInfo.is_private ? "Private Room (Locked)" : "Public Room"}
@@ -4048,7 +4187,7 @@ export default function App() {
                     {chatStatus}
                   </span>
                 </div>
-                <p className="text-xs text-slate-500 mt-1">
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                   {activeRoomInfo
                     ? `Created by ${activeRoomInfo.created_by} • Auto-closes if empty for 10 minutes`
                     : "Room messages are isolated to this room and saved in PostgreSQL"}
@@ -4081,12 +4220,12 @@ export default function App() {
             </div>
 
             {needsRoomPassword ? (
-              <div className="max-w-md mx-auto my-6 p-6 rounded-xl border border-amber-200 bg-amber-50/60 space-y-4">
+              <div className="max-w-md mx-auto my-6 p-6 rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50/60 dark:bg-amber-950/40 space-y-4">
                 <div>
-                  <h3 className="text-base font-bold text-slate-900">
+                  <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
                     Private Room PIN Required
                   </h3>
-                  <p className="text-xs text-slate-600 mt-1">
+                  <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
                     Enter the PIN or password for{" "}
                     <strong>{activeRoomInfo?.room_name || activeRoomCode}</strong> to view messages and connect.
                   </p>
@@ -4116,8 +4255,8 @@ export default function App() {
                 </form>
               </div>
             ) : !activeRoomInfo && !isLoadingChat && chatError ? (
-              <div className="p-8 rounded-xl border border-dashed border-slate-300 bg-slate-50 text-center space-y-3">
-                <p className="text-sm text-slate-600">
+              <div className="p-8 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-center space-y-3">
+                <p className="text-sm text-slate-600 dark:text-slate-400">
                   This room could not be opened. Return to the public room lobby to create or join another room.
                 </p>
                 <button type="button" onClick={() => leaveChatRoom()} className={btnPrimary}>
@@ -4127,9 +4266,9 @@ export default function App() {
             ) : (
               <div className="grid grid-cols-1 lg:grid-cols-4 gap-5">
                 {/* Participants in This Room Sidebar */}
-                <aside className="lg:col-span-1 rounded-xl border border-slate-200 bg-slate-50 p-4 flex flex-col gap-3">
+                <aside className="lg:col-span-1 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-4 flex flex-col gap-3">
                   <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-sm font-semibold text-slate-800">
+                    <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200">
                       Participants ({roomParticipants.filter((m) => m.status !== "offline").length} online)
                     </h3>
                   </div>
@@ -4145,10 +4284,10 @@ export default function App() {
                           <div
                             key={member.client_id || `${member.sender_name}-${idx}`}
                             className={`flex items-center justify-between gap-2 px-3 py-2 rounded-lg border text-xs ${!isOnline
-                                ? "bg-slate-100 border-slate-200 text-slate-500"
+                                ? "bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400"
                                 : isMe
-                                  ? "bg-blue-50 border-blue-200 text-blue-950"
-                                  : "bg-white border-slate-200 text-slate-800"
+                                  ? "bg-blue-50 dark:bg-blue-950/50 border-blue-200 dark:border-blue-800 text-blue-950 dark:text-blue-200"
+                                  : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200"
                               }`}
                           >
                             <div className="flex items-center gap-2 min-w-0">
@@ -4163,8 +4302,8 @@ export default function App() {
                             </div>
                             <span
                               className={`text-[10px] px-1.5 py-0.5 rounded border shrink-0 font-medium ${isOnline
-                                  ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                                  : "bg-slate-200 text-slate-600 border-slate-300"
+                                  ? "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800"
+                                  : "bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-400 border-slate-300 dark:border-slate-700"
                                 }`}
                             >
                               {isOnline ? "Online" : "Offline"}
@@ -4183,13 +4322,13 @@ export default function App() {
                 </aside>
 
                 {/* Room Message Feed + Composer */}
-                <section className="lg:col-span-3 rounded-xl border border-slate-200 bg-slate-50 p-4 flex flex-col">
-                  <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-200">
+                <section className="lg:col-span-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-4 flex flex-col">
+                  <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-200 dark:border-slate-800">
                     <div>
-                      <h3 className="text-sm font-semibold text-slate-800">
+                      <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200">
                         Room Messages
                       </h3>
-                      <p className="text-[11px] text-slate-500">
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
                         Real-time WebSocket stream isolated to {activeRoomCode}
                       </p>
                     </div>
@@ -4197,7 +4336,7 @@ export default function App() {
                       type="button"
                       onClick={() => loadRoomDetailsAndMessages(activeRoomCode)}
                       disabled={isLoadingChat}
-                      className="text-xs font-medium text-blue-600 hover:underline cursor-pointer disabled:opacity-50"
+                      className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline cursor-pointer disabled:opacity-50"
                     >
                       {isLoadingChat ? "Loading..." : "Refresh History"}
                     </button>
@@ -4213,7 +4352,7 @@ export default function App() {
                         if (msg.isSystem) {
                           return (
                             <div key={msg.id} className="flex justify-center py-1">
-                              <span className="px-3 py-1 rounded-full bg-slate-200/80 text-slate-600 text-[11px] font-medium">
+                              <span className="px-3 py-1 rounded-full bg-slate-200/80 dark:bg-slate-700/80 text-slate-600 dark:text-slate-400 text-[11px] font-medium">
                                 {msg.message_text}
                               </span>
                             </div>
@@ -4228,7 +4367,7 @@ export default function App() {
                             className={`flex flex-col ${isMine ? "items-end" : "items-start"}`}
                           >
                             <div className="flex items-center gap-2 mb-1 px-1">
-                              <span className="text-[11px] font-semibold text-slate-700">
+                              <span className="text-[11px] font-semibold text-slate-700 dark:text-slate-300">
                                 {isMine ? `${msg.sender_name || user.username} (You)` : msg.sender_name}
                               </span>
                               <span className="text-[10px] text-slate-400 font-mono">
@@ -4238,7 +4377,7 @@ export default function App() {
                             <div
                               className={`max-w-[80%] rounded-xl px-3.5 py-2.5 text-sm shadow-xs break-words whitespace-pre-wrap ${isMine
                                   ? "bg-blue-600 text-white rounded-br-xs"
-                                  : "bg-white border border-slate-200 text-slate-800 rounded-bl-xs"
+                                  : "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 rounded-bl-xs"
                                 }`}
                             >
                               {msg.message_text}
@@ -4255,7 +4394,7 @@ export default function App() {
                   </div>
 
                   {/* Typing Indicator */}
-                  <div className="min-h-6 pt-2 text-xs text-slate-500 italic">
+                  <div className="min-h-6 pt-2 text-xs text-slate-500 dark:text-slate-400 italic">
                     {typingLabel}
                   </div>
 
@@ -4293,18 +4432,18 @@ export default function App() {
   // JWT Keys & Tokens Inspector (Admin only)
   if (view === "jwt_tokens" && jwtData) {
     const statusBadgeMap = {
-      Active: "bg-emerald-50 text-emerald-700 border border-emerald-200",
-      Expired: "bg-red-50 text-red-700 border border-red-200",
-      "Logged Out": "bg-slate-100 text-slate-600 border border-slate-200",
+      Active: "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800",
+      Expired: "bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800",
+      "Logged Out": "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-800",
     };
 
     return renderWorkspaceShell(
       "JWT Keys & Tokens",
       <>
 
-        <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 mb-6">
+        <div className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-xl p-4 mb-6">
           <div className="flex items-center justify-between gap-2 mb-2">
-            <h2 className="text-sm font-semibold text-slate-800">
+            <h2 className="text-sm font-semibold text-slate-800 dark:text-slate-200">
               Current Session JWT
             </h2>
             <button
@@ -4315,31 +4454,31 @@ export default function App() {
               {copiedKey === "current" ? "Copied" : "Copy Token"}
             </button>
           </div>
-          <p className="text-xs break-all mb-3 text-slate-700 bg-white p-3 rounded-lg border border-slate-200">
+          <p className="text-xs break-all mb-3 text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-900 p-3 rounded-lg border border-slate-200 dark:border-slate-800">
             <code>{jwtData.raw_token}</code>
           </p>
           <div className="flex flex-wrap gap-8">
             <div>
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">
                 Header
               </h3>
-              <ul className="list-disc pl-5 text-xs space-y-0.5 text-slate-700">
+              <ul className="list-disc pl-5 text-xs space-y-0.5 text-slate-700 dark:text-slate-300">
                 {Object.entries(jwtData.header || {}).map(([k, v]) => (
                   <li key={k}>
-                    <code className="text-slate-900 font-medium">{k}</code>:{" "}
+                    <code className="text-slate-900 dark:text-slate-100 font-medium">{k}</code>:{" "}
                     {String(v)}
                   </li>
                 ))}
               </ul>
             </div>
             <div>
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">
                 Payload
               </h3>
-              <ul className="list-disc pl-5 text-xs space-y-0.5 text-slate-700">
+              <ul className="list-disc pl-5 text-xs space-y-0.5 text-slate-700 dark:text-slate-300">
                 {Object.entries(jwtData.payload || {}).map(([k, v]) => (
                   <li key={k}>
-                    <code className="text-slate-900 font-medium">{k}</code>:{" "}
+                    <code className="text-slate-900 dark:text-slate-100 font-medium">{k}</code>:{" "}
                     {String(v)}
                   </li>
                 ))}
@@ -4348,13 +4487,13 @@ export default function App() {
           </div>
         </div>
 
-        <h2 className="text-sm font-semibold text-slate-800 mb-3">
+        <h2 className="text-sm font-semibold text-slate-800 dark:text-slate-200 mb-3">
           Issued JWT Tokens
         </h2>
-        <div className="overflow-x-auto rounded-lg border border-slate-200">
+        <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
           <table className="w-full border-collapse text-sm">
             <thead>
-              <tr className="bg-slate-50 border-b border-slate-200 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">
+              <tr className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-left text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                 <th className="p-3">ID</th>
                 <th className="p-3">Username</th>
                 <th className="p-3">Role</th>
@@ -4369,35 +4508,35 @@ export default function App() {
                 jwtData.tokens.map((row) => (
                   <tr
                     key={row.id}
-                    className="border-b border-slate-200 hover:bg-slate-50"
+                    className="border-b border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/70"
                   >
-                    <td className="p-3 font-mono text-xs text-slate-500">
+                    <td className="p-3 font-mono text-xs text-slate-500 dark:text-slate-400">
                       #{row.id}
                     </td>
-                    <td className="p-3 font-medium text-slate-900">
+                    <td className="p-3 font-medium text-slate-900 dark:text-slate-100">
                       {row.username}
                     </td>
-                    <td className="p-3 text-slate-700">{row.role}</td>
-                    <td className="p-3 max-w-xs break-all text-xs text-slate-600">
+                    <td className="p-3 text-slate-700 dark:text-slate-300">{row.role}</td>
+                    <td className="p-3 max-w-xs break-all text-xs text-slate-600 dark:text-slate-400">
                       <code>{row.token}</code>
                       <button
                         type="button"
                         onClick={() => handleCopyToken(row.token, `row-${row.id}`)}
-                        className="ml-2 text-blue-600 hover:underline font-medium cursor-pointer"
+                        className="ml-2 text-blue-600 dark:text-blue-400 hover:underline font-medium cursor-pointer"
                       >
                         {copiedKey === `row-${row.id}` ? "Copied" : "Copy"}
                       </button>
                     </td>
-                    <td className="p-3 whitespace-nowrap text-xs font-mono text-slate-600">
+                    <td className="p-3 whitespace-nowrap text-xs font-mono text-slate-600 dark:text-slate-400">
                       {row.issued_at}
                     </td>
-                    <td className="p-3 whitespace-nowrap text-xs font-mono text-slate-600">
+                    <td className="p-3 whitespace-nowrap text-xs font-mono text-slate-600 dark:text-slate-400">
                       {row.expires_at}
                     </td>
                     <td className="p-3">
                       <span
                         className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-medium ${statusBadgeMap[row.status] ||
-                          "bg-slate-100 text-slate-700"
+                          "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"
                           }`}
                       >
                         {row.status}
@@ -4407,7 +4546,7 @@ export default function App() {
                 ))
               ) : (
                 <tr>
-                  <td colSpan="7" className="p-6 text-center text-slate-500">
+                  <td colSpan="7" className="p-6 text-center text-slate-500 dark:text-slate-400">
                     No JWT tokens issued yet.
                   </td>
                 </tr>
@@ -4445,7 +4584,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setError("")}
-              className="text-red-500 hover:text-red-800 font-bold cursor-pointer"
+              className="text-red-500 dark:text-red-400 hover:text-red-800 font-bold cursor-pointer"
               aria-label="Dismiss error"
             >
               ×
@@ -4458,7 +4597,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setMessage("")}
-              className="text-emerald-600 hover:text-emerald-900 font-bold cursor-pointer"
+              className="text-emerald-600 dark:text-emerald-400 hover:text-emerald-900 font-bold cursor-pointer"
               aria-label="Dismiss message"
             >
               ×
@@ -4478,48 +4617,48 @@ export default function App() {
           <div className="space-y-6">
             {/* System Status & Relevant Metrics */}
             <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-              <div className="p-4 rounded-xl bg-slate-50/70 border border-slate-200">
+              <div className="p-4 rounded-xl bg-slate-50/70 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-xs font-medium text-slate-500">Application Health</p>
+                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Application Health</p>
                   {renderStatusBadge(
                     monolithData.health?.status || "unknown",
                     monolithData.health?.status === "healthy" ? "Healthy" : "Degraded"
                   )}
                 </div>
-                <p className="text-xl font-bold text-slate-900 mt-2">
+                <p className="text-xl font-bold text-slate-900 dark:text-slate-100 mt-2">
                   {monolithData.health?.database_connected ? "Connected" : "Disconnected"}
                 </p>
-                <p className="text-xs text-slate-500 mt-1">
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                   Single-process HTTP + WebSocket runtime
                 </p>
               </div>
 
-              <div className="p-4 rounded-xl bg-slate-50/70 border border-slate-200">
-                <p className="text-xs font-medium text-slate-500">Server Uptime</p>
-                <p className="text-2xl font-bold text-slate-900 tabular-nums mt-2">
+              <div className="p-4 rounded-xl bg-slate-50/70 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800">
+                <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Server Uptime</p>
+                <p className="text-2xl font-bold text-slate-900 dark:text-slate-100 tabular-nums mt-2">
                   {monolithData.health?.uptime_seconds ?? 0}s
                 </p>
-                <p className="text-xs text-slate-500 mt-1">
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                   Active process since startup (:5000)
                 </p>
               </div>
 
-              <div className="p-4 rounded-xl bg-slate-50/70 border border-slate-200">
-                <p className="text-xs font-medium text-slate-500">Database Engine</p>
-                <p className="text-lg font-bold text-slate-900 mt-2">
+              <div className="p-4 rounded-xl bg-slate-50/70 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800">
+                <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Database Engine</p>
+                <p className="text-lg font-bold text-slate-900 dark:text-slate-100 mt-2">
                   {monolithData.health?.database || "PostgreSQL"}
                 </p>
-                <p className="text-xs text-slate-500 mt-1">
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                   {(monolithData.database?.tables || []).length} tracked schema tables
                 </p>
               </div>
 
-              <div className="p-4 rounded-xl bg-slate-50/70 border border-slate-200">
-                <p className="text-xs font-medium text-slate-500">Low-Stock Threshold</p>
-                <p className="text-2xl font-bold text-amber-600 tabular-nums mt-2">
+              <div className="p-4 rounded-xl bg-slate-50/70 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800">
+                <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Low-Stock Threshold</p>
+                <p className="text-2xl font-bold text-amber-600 dark:text-amber-400 tabular-nums mt-2">
                   &lt; {monolithData.health?.low_stock_threshold ?? 10}
                 </p>
-                <p className="text-xs text-slate-500 mt-1">
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                   Shared threshold across Inventory &amp; Cron
                 </p>
               </div>
@@ -4527,12 +4666,12 @@ export default function App() {
 
             {/* Modules + Database Tables & Endpoints */}
             <section className="grid grid-cols-1 xl:grid-cols-12 gap-6">
-              <div className="xl:col-span-6 p-5 rounded-xl border border-slate-200 bg-slate-50/60 flex flex-col">
+              <div className="xl:col-span-6 p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/50 flex flex-col">
                 <div className="flex items-center justify-between gap-2 mb-4">
-                  <h2 className="text-sm font-bold text-slate-900">
+                  <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
                     Monolith Modules
                   </h2>
-                  <span className="text-xs font-medium text-slate-500">
+                  <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
                     {(monolithData.modules || []).length} modules
                   </span>
                 </div>
@@ -4541,37 +4680,37 @@ export default function App() {
                     {monolithData.modules.map((mod) => (
                       <div
                         key={mod.name}
-                        className="p-3.5 rounded-xl bg-white border border-slate-200"
+                        className="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <p className="text-sm font-semibold text-slate-900">{mod.name}</p>
-                          <span className="px-2 py-0.5 rounded-md bg-slate-100 text-[11px] font-medium text-slate-600">
+                          <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">{mod.name}</p>
+                          <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-[11px] font-medium text-slate-600 dark:text-slate-400">
                             In-Process
                           </span>
                         </div>
-                        <p className="text-xs text-slate-600 leading-relaxed mt-1">
+                        <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mt-1">
                           {mod.description}
                         </p>
-                        <p className="text-[11px] font-mono text-slate-500 mt-2">
+                        <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-2">
                           {mod.location}
                         </p>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-xs text-slate-500 py-8 text-center">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 py-8 text-center">
                     No module metadata returned.
                   </p>
                 )}
               </div>
 
               <div className="xl:col-span-6 space-y-6">
-                <div className="p-5 rounded-xl border border-slate-200 bg-slate-50/60">
+                <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/50">
                   <div className="flex items-center justify-between gap-2 mb-4">
-                    <h2 className="text-sm font-bold text-slate-900">
+                    <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
                       PostgreSQL Tables (Live Row Counts)
                     </h2>
-                    <span className="text-xs font-mono text-slate-500">
+                    <span className="text-xs font-mono text-slate-500 dark:text-slate-400">
                       {monolithData.database?.engine || "PostgreSQL"}
                     </span>
                   </div>
@@ -4580,53 +4719,53 @@ export default function App() {
                       {monolithData.database.tables.map((tbl) => (
                         <div
                           key={tbl.name}
-                          className="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2"
+                          className="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2"
                         >
-                          <code className="text-xs font-semibold text-slate-800 truncate">
+                          <code className="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate">
                             {tbl.name}
                           </code>
-                          <span className="text-sm font-bold text-blue-700 tabular-nums">
+                          <span className="text-sm font-bold text-blue-700 dark:text-blue-300 tabular-nums">
                             {tbl.rows}
                           </span>
                         </div>
                       ))}
                     </div>
                   ) : (
-                    <p className="text-xs text-slate-500 py-6 text-center">
+                    <p className="text-xs text-slate-500 dark:text-slate-400 py-6 text-center">
                       No table telemetry available.
                     </p>
                   )}
                 </div>
 
-                <div className="p-5 rounded-xl border border-slate-200 bg-slate-50/60">
+                <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/50">
                   <div className="flex items-center justify-between gap-2 mb-4">
-                    <h2 className="text-sm font-bold text-slate-900">
+                    <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
                       Monolith API Endpoints
                     </h2>
-                    <span className="text-xs font-medium text-slate-500">
+                    <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
                       {(monolithData.endpoints || []).length} route groups
                     </span>
                   </div>
                   {(monolithData.endpoints || []).length > 0 ? (
-                    <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+                    <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
                       <table className="w-full text-xs border-collapse">
                         <thead>
-                          <tr className="bg-slate-50 border-b border-slate-200 text-left text-[11px] font-semibold text-slate-600 uppercase tracking-wider">
+                          <tr className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-left text-[11px] font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
                             <th className="px-3.5 py-2.5">Methods</th>
                             <th className="px-3.5 py-2.5">Path</th>
                             <th className="px-3.5 py-2.5">Access</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-100">
+                        <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
                           {monolithData.endpoints.map((ep) => (
-                            <tr key={ep.path} className="hover:bg-slate-50/70">
-                              <td className="px-3.5 py-2.5 font-mono font-bold text-blue-700 whitespace-nowrap">
+                            <tr key={ep.path} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/70">
+                              <td className="px-3.5 py-2.5 font-mono font-bold text-blue-700 dark:text-blue-300 whitespace-nowrap">
                                 {ep.method}
                               </td>
-                              <td className="px-3.5 py-2.5 font-mono text-slate-800">
+                              <td className="px-3.5 py-2.5 font-mono text-slate-800 dark:text-slate-200">
                                 {ep.path}
                               </td>
-                              <td className="px-3.5 py-2.5 text-slate-500 whitespace-nowrap">
+                              <td className="px-3.5 py-2.5 text-slate-500 dark:text-slate-400 whitespace-nowrap">
                                 {ep.auth}
                               </td>
                             </tr>
@@ -4635,7 +4774,7 @@ export default function App() {
                       </table>
                     </div>
                   ) : (
-                    <p className="text-xs text-slate-500 py-6 text-center">
+                    <p className="text-xs text-slate-500 dark:text-slate-400 py-6 text-center">
                       No endpoints listed.
                     </p>
                   )}
@@ -4644,13 +4783,13 @@ export default function App() {
             </section>
 
             {/* Connected Live Product Management Interface using existing /api/items */}
-            <section className="p-5 rounded-xl border border-slate-200 bg-white">
+            <section className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
               <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                 <div>
-                  <h2 className="text-sm font-bold text-slate-900">
+                  <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
                     Connected Product Management (Live Inventory API)
                   </h2>
-                  <p className="text-xs text-slate-500 mt-0.5">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                     Reads and updates directly from PostgreSQL via <code>/api/items</code> (no duplicate data).
                   </p>
                 </div>
@@ -4667,7 +4806,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => navigateToView("inventory")}
-                    className="inline-flex items-center justify-center px-3.5 py-2 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition cursor-pointer"
+                    className="inline-flex items-center justify-center px-3.5 py-2 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800/70 transition cursor-pointer"
                   >
                     Open Full Inventory
                   </button>
@@ -4675,10 +4814,10 @@ export default function App() {
               </div>
 
               {items.length > 0 ? (
-                <div className="overflow-x-auto rounded-xl border border-slate-200">
+                <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
                   <table className="w-full text-sm border-collapse">
                     <thead>
-                      <tr className="bg-slate-50 border-b border-slate-200 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                      <tr className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-left text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
                         <th className="px-4 py-3">ID</th>
                         <th className="px-4 py-3">Product</th>
                         <th className="px-4 py-3">Price</th>
@@ -4686,26 +4825,26 @@ export default function App() {
                         {isAdmin && <th className="px-4 py-3 text-right">Quick Controls</th>}
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
                       {items.map((item) => {
                         const threshold = monolithData.health?.low_stock_threshold ?? 10;
                         const isLow = Number(item.quantity) < threshold;
                         return (
-                          <tr key={item.id} className="hover:bg-slate-50/70 transition-colors">
-                            <td className="px-4 py-3 font-mono text-xs text-slate-500">
+                          <tr key={item.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/70 transition-colors">
+                            <td className="px-4 py-3 font-mono text-xs text-slate-500 dark:text-slate-400">
                               #{item.id}
                             </td>
-                            <td className="px-4 py-3 font-semibold text-slate-900">
+                            <td className="px-4 py-3 font-semibold text-slate-900 dark:text-slate-100">
                               {item.name}
                             </td>
-                            <td className="px-4 py-3 font-mono text-xs text-slate-700 tabular-nums">
+                            <td className="px-4 py-3 font-mono text-xs text-slate-700 dark:text-slate-300 tabular-nums">
                               ${Number(item.price).toFixed(2)}
                             </td>
                             <td className="px-4 py-3">
                               <span
                                 className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border tabular-nums ${isLow
-                                    ? "bg-amber-50 text-amber-800 border-amber-200"
-                                    : "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                    ? "bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800"
+                                    : "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800"
                                   }`}
                               >
                                 <span
@@ -4722,14 +4861,14 @@ export default function App() {
                                   <button
                                     type="button"
                                     onClick={() => handleQuickQuantityStep(item, -1)}
-                                    className="h-8 min-w-[40px] px-2.5 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition cursor-pointer"
+                                    className="h-8 min-w-[40px] px-2.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800/70 transition cursor-pointer"
                                   >
                                     -1
                                   </button>
                                   <button
                                     type="button"
                                     onClick={() => handleQuickQuantityStep(item, 1)}
-                                    className="h-8 min-w-[40px] px-2.5 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition cursor-pointer"
+                                    className="h-8 min-w-[40px] px-2.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800/70 transition cursor-pointer"
                                   >
                                     +1
                                   </button>
@@ -4750,11 +4889,11 @@ export default function App() {
                   </table>
                 </div>
               ) : (
-                <div className="py-8 text-center rounded-xl border border-dashed border-slate-200 bg-slate-50/50">
-                  <p className="text-sm font-medium text-slate-600">
+                <div className="py-8 text-center rounded-xl border border-dashed border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40">
+                  <p className="text-sm font-medium text-slate-600 dark:text-slate-400">
                     No inventory items found.
                   </p>
-                  <p className="text-xs text-slate-500 mt-1">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                     Add a product above or open the full Inventory page to import stock.
                   </p>
                 </div>
@@ -4812,7 +4951,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setError("")}
-              className="text-red-500 hover:text-red-800 font-bold cursor-pointer"
+              className="text-red-500 dark:text-red-400 hover:text-red-800 font-bold cursor-pointer"
               aria-label="Dismiss error"
             >
               ×
@@ -4825,7 +4964,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setMessage("")}
-              className="text-emerald-600 hover:text-emerald-900 font-bold cursor-pointer"
+              className="text-emerald-600 dark:text-emerald-400 hover:text-emerald-900 font-bold cursor-pointer"
               aria-label="Dismiss message"
             >
               ×
@@ -4853,62 +4992,62 @@ export default function App() {
 
             {/* System Status & Relevant Metrics */}
             <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-              <div className="p-4 rounded-xl bg-slate-50/70 border border-slate-200">
+              <div className="p-4 rounded-xl bg-slate-50/70 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-xs font-medium text-slate-500">Service Status</p>
+                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Service Status</p>
                   {renderStatusBadge(
                     primarySvc?.status || "offline",
                     primarySvc?.status === "online" ? "Online" : "Offline"
                   )}
                 </div>
-                <p className="text-lg font-bold text-slate-900 mt-2">
+                <p className="text-lg font-bold text-slate-900 dark:text-slate-100 mt-2">
                   {primarySvc?.name || "Notification Microservice"}
                 </p>
-                <p className="text-xs text-slate-500 mt-1">
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                   {primarySvc?.framework || "Python + FastAPI"} • :{primarySvc?.port ?? 8001}
                 </p>
               </div>
 
-              <div className="p-4 rounded-xl bg-slate-50/70 border border-slate-200">
-                <p className="text-xs font-medium text-slate-500">Stored Alerts</p>
-                <p className="text-2xl font-bold text-slate-900 tabular-nums mt-2">
+              <div className="p-4 rounded-xl bg-slate-50/70 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800">
+                <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Stored Alerts</p>
+                <p className="text-2xl font-bold text-slate-900 dark:text-slate-100 tabular-nums mt-2">
                   {primarySvc?.health?.total_alerts ?? 0}
                 </p>
-                <p className="text-xs text-amber-700 font-medium mt-1">
+                <p className="text-xs text-amber-700 dark:text-amber-300 font-medium mt-1">
                   {primarySvc?.health?.unread_alerts ?? 0} unread in SQLite
                 </p>
               </div>
 
-              <div className="p-4 rounded-xl bg-slate-50/70 border border-slate-200">
-                <p className="text-xs font-medium text-slate-500">REST Communication</p>
-                <p className="text-2xl font-bold text-blue-700 tabular-nums mt-2">
+              <div className="p-4 rounded-xl bg-slate-50/70 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800">
+                <p className="text-xs font-medium text-slate-500 dark:text-slate-400">REST Communication</p>
+                <p className="text-2xl font-bold text-blue-700 dark:text-blue-300 tabular-nums mt-2">
                   {primarySvc?.communication?.latency_ms ?? 0} ms
                 </p>
-                <p className="text-xs text-slate-500 mt-1">
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                   HTTP {primarySvc?.communication?.health_status_code ?? "—"} •{" "}
                   {primarySvc?.health?.total_requests ?? 0} logged calls
                 </p>
               </div>
 
-              <div className="p-4 rounded-xl bg-slate-50/70 border border-slate-200">
-                <p className="text-xs font-medium text-slate-500">Service Uptime</p>
-                <p className="text-2xl font-bold text-slate-900 tabular-nums mt-2">
+              <div className="p-4 rounded-xl bg-slate-50/70 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800">
+                <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Service Uptime</p>
+                <p className="text-2xl font-bold text-slate-900 dark:text-slate-100 tabular-nums mt-2">
                   {primarySvc?.health?.uptime_seconds ?? 0}s
                 </p>
-                <p className="text-xs text-slate-500 mt-1 font-mono truncate">
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 font-mono truncate">
                   {primarySvc?.database || "sqlite (notifications.db)"}
                 </p>
               </div>
             </section>
 
             {/* Registered Services & Controls */}
-            <section className="p-5 rounded-xl border border-slate-200 bg-slate-50/60">
+            <section className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/50">
               <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                 <div>
-                  <h2 className="text-sm font-bold text-slate-900">
+                  <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
                     Registered Microservice Instances &amp; Controls
                   </h2>
-                  <p className="text-xs text-slate-500 mt-0.5">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                     Isolated FastAPI process communicating via authenticated JSON REST requests.
                   </p>
                 </div>
@@ -4926,7 +5065,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => navigateToView("notifications")}
-                    className="inline-flex items-center justify-center px-3.5 py-2 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition cursor-pointer"
+                    className="inline-flex items-center justify-center px-3.5 py-2 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800/70 transition cursor-pointer"
                   >
                     Open Notifications Feed
                   </button>
@@ -4934,10 +5073,10 @@ export default function App() {
               </div>
 
               {(microservicesData.services || []).length > 0 ? (
-                <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+                <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
                   <table className="w-full text-sm border-collapse">
                     <thead>
-                      <tr className="bg-slate-50 border-b border-slate-200 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                      <tr className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-left text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
                         <th className="px-4 py-3">Service</th>
                         <th className="px-4 py-3">Runtime &amp; Database</th>
                         <th className="px-4 py-3">Port</th>
@@ -4945,21 +5084,21 @@ export default function App() {
                         <th className="px-4 py-3">Health</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
                       {microservicesData.services.map((svc) => (
-                        <tr key={svc.id} className="hover:bg-slate-50/70">
+                        <tr key={svc.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/70">
                           <td className="px-4 py-3.5">
-                            <p className="font-semibold text-slate-900">{svc.name}</p>
-                            <p className="text-xs font-mono text-slate-500 mt-0.5">{svc.id}</p>
+                            <p className="font-semibold text-slate-900 dark:text-slate-100">{svc.name}</p>
+                            <p className="text-xs font-mono text-slate-500 dark:text-slate-400 mt-0.5">{svc.id}</p>
                           </td>
-                          <td className="px-4 py-3.5 text-xs text-slate-700">
+                          <td className="px-4 py-3.5 text-xs text-slate-700 dark:text-slate-300">
                             <p className="font-medium">{svc.framework}</p>
-                            <p className="font-mono text-slate-500 mt-0.5">{svc.database}</p>
+                            <p className="font-mono text-slate-500 dark:text-slate-400 mt-0.5">{svc.database}</p>
                           </td>
-                          <td className="px-4 py-3.5 font-mono text-xs text-slate-700">
+                          <td className="px-4 py-3.5 font-mono text-xs text-slate-700 dark:text-slate-300">
                             :{svc.port}
                           </td>
-                          <td className="px-4 py-3.5 font-mono text-xs text-slate-700 tabular-nums">
+                          <td className="px-4 py-3.5 font-mono text-xs text-slate-700 dark:text-slate-300 tabular-nums">
                             {svc.communication?.latency_ms ?? 0} ms (HTTP{" "}
                             {svc.communication?.health_status_code ?? "—"})
                           </td>
@@ -4975,7 +5114,7 @@ export default function App() {
                   </table>
                 </div>
               ) : (
-                <p className="text-xs text-slate-500 py-8 text-center">
+                <p className="text-xs text-slate-500 dark:text-slate-400 py-8 text-center">
                   No microservices registered.
                 </p>
               )}
@@ -4983,54 +5122,54 @@ export default function App() {
 
             {/* Endpoints + Recent Service Requests */}
             <section className="grid grid-cols-1 xl:grid-cols-12 gap-6">
-              <div className="xl:col-span-5 p-5 rounded-xl border border-slate-200 bg-slate-50/60">
+              <div className="xl:col-span-5 p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/50">
                 <div className="flex items-center justify-between gap-2 mb-4">
-                  <h2 className="text-sm font-bold text-slate-900">
+                  <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
                     Microservice API Endpoints
                   </h2>
-                  <span className="text-xs font-mono text-slate-500">FastAPI :8001</span>
+                  <span className="text-xs font-mono text-slate-500 dark:text-slate-400">FastAPI :8001</span>
                 </div>
                 {(primarySvc?.endpoints || []).length > 0 ? (
                   <div className="space-y-2.5">
                     {primarySvc.endpoints.map((ep) => (
                       <div
                         key={`${ep.method}-${ep.path}`}
-                        className="p-3.5 rounded-xl bg-white border border-slate-200"
+                        className="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800"
                       >
                         <div className="flex items-center gap-2">
-                          <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 font-mono text-[11px] font-bold">
+                          <span className="px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 font-mono text-[11px] font-bold">
                             {ep.method}
                           </span>
-                          <code className="text-xs font-semibold text-slate-900">
+                          <code className="text-xs font-semibold text-slate-900 dark:text-slate-100">
                             {ep.path}
                           </code>
                         </div>
-                        <p className="text-xs text-slate-600 leading-relaxed mt-1.5">
+                        <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mt-1.5">
                           {ep.description}
                         </p>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-xs text-slate-500 py-8 text-center">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 py-8 text-center">
                     No microservice endpoints reported.
                   </p>
                 )}
               </div>
 
-              <div className="xl:col-span-7 p-5 rounded-xl border border-slate-200 bg-slate-50/60">
+              <div className="xl:col-span-7 p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/50">
                 <div className="flex items-center justify-between gap-2 mb-4">
-                  <h2 className="text-sm font-bold text-slate-900">
+                  <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
                     Recent Service Requests
                   </h2>
-                  <span className="text-xs text-slate-500">
+                  <span className="text-xs text-slate-500 dark:text-slate-400">
                     Showing latest {recentRequests.length} event(s)
                   </span>
                 </div>
                 {recentRequests.length > 0 ? (
-                  <div className="overflow-x-auto max-h-[380px] overflow-y-auto rounded-xl border border-slate-200 bg-white">
+                  <div className="overflow-x-auto max-h-[380px] overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
                     <table className="w-full text-xs border-collapse">
-                      <thead className="sticky top-0 bg-slate-50 border-b border-slate-200 text-left text-[11px] font-semibold text-slate-600 uppercase tracking-wider">
+                      <thead className="sticky top-0 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-left text-[11px] font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
                         <tr>
                           <th className="px-3.5 py-2.5">Request</th>
                           <th className="px-3.5 py-2.5">Status</th>
@@ -5038,27 +5177,27 @@ export default function App() {
                           <th className="px-3.5 py-2.5 whitespace-nowrap">Timestamp</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100">
+                      <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
                         {recentRequests.map((req) => (
-                          <tr key={req.id} className="hover:bg-slate-50/70">
-                            <td className="px-3.5 py-2.5 font-mono font-semibold text-slate-800 whitespace-nowrap">
+                          <tr key={req.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/70">
+                            <td className="px-3.5 py-2.5 font-mono font-semibold text-slate-800 dark:text-slate-200 whitespace-nowrap">
                               {req.method} {req.path}
                             </td>
                             <td className="px-3.5 py-2.5 whitespace-nowrap">
                               <span
                                 className={`px-2 py-0.5 rounded-full font-mono text-[11px] font-semibold border ${Number(req.status_code) < 400
-                                    ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                                    : "bg-red-50 text-red-700 border-red-200"
+                                    ? "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800"
+                                    : "bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-300 border-red-200 dark:border-red-800"
                                   }`}
                               >
                                 {req.status_code}
                               </span>
                             </td>
-                            <td className="px-3.5 py-2.5 text-slate-700">
-                              <span className="font-semibold text-slate-900">{req.source}:</span>{" "}
+                            <td className="px-3.5 py-2.5 text-slate-700 dark:text-slate-300">
+                              <span className="font-semibold text-slate-900 dark:text-slate-100">{req.source}:</span>{" "}
                               {req.detail}
                             </td>
-                            <td className="px-3.5 py-2.5 font-mono text-[11px] text-slate-500 whitespace-nowrap tabular-nums">
+                            <td className="px-3.5 py-2.5 font-mono text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap tabular-nums">
                               {req.created_at}
                             </td>
                           </tr>
@@ -5067,11 +5206,11 @@ export default function App() {
                     </table>
                   </div>
                 ) : (
-                  <div className="py-10 text-center rounded-xl border border-dashed border-slate-200 bg-white">
-                    <p className="text-sm font-medium text-slate-600">
+                  <div className="py-10 text-center rounded-xl border border-dashed border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+                    <p className="text-sm font-medium text-slate-600 dark:text-slate-400">
                       No service requests logged yet.
                     </p>
-                    <p className="text-xs text-slate-500 mt-1">
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                       Send a test alert or let the Cron Worker poll inventory to generate activity.
                     </p>
                   </div>
@@ -5132,7 +5271,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setError("")}
-              className="text-red-500 hover:text-red-800 font-bold cursor-pointer"
+              className="text-red-500 dark:text-red-400 hover:text-red-800 font-bold cursor-pointer"
               aria-label="Dismiss error"
             >
               ×
@@ -5145,7 +5284,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setMessage("")}
-              className="text-emerald-600 hover:text-emerald-900 font-bold cursor-pointer"
+              className="text-emerald-600 dark:text-emerald-400 hover:text-emerald-900 font-bold cursor-pointer"
               aria-label="Dismiss message"
             >
               ×
@@ -5174,9 +5313,9 @@ export default function App() {
 
             {/* System Status & Relevant Metrics */}
             <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-              <div className="p-4 rounded-xl bg-slate-50/70 border border-slate-200">
+              <div className="p-4 rounded-xl bg-slate-50/70 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-xs font-medium text-slate-500">Worker &amp; Scheduler</p>
+                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Worker &amp; Scheduler</p>
                   {renderStatusBadge(
                     cronData.worker_online && cronData.scheduler_running
                       ? "online"
@@ -5190,36 +5329,36 @@ export default function App() {
                       : "Offline"
                   )}
                 </div>
-                <p className="text-lg font-bold text-slate-900 mt-2">
+                <p className="text-lg font-bold text-slate-900 dark:text-slate-100 mt-2">
                   APScheduler (:8002)
                 </p>
-                <p className="text-xs text-slate-500 mt-1 tabular-nums">
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 tabular-nums">
                   Latency: {cronData.communication?.latency_ms ?? 0} ms • HTTP{" "}
                   {cronData.communication?.jobs_status_code ?? "—"}
                 </p>
               </div>
 
-              <div className="p-4 rounded-xl bg-slate-50/70 border border-slate-200">
-                <p className="text-xs font-medium text-slate-500">Scheduled Jobs</p>
-                <p className="text-2xl font-bold text-slate-900 tabular-nums mt-2">
+              <div className="p-4 rounded-xl bg-slate-50/70 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800">
+                <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Scheduled Jobs</p>
+                <p className="text-2xl font-bold text-slate-900 dark:text-slate-100 tabular-nums mt-2">
                   {enabledJobsCount} / {cronJobs.length}
                 </p>
-                <p className="text-xs text-slate-500 mt-1">
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                   Active automated worker schedules
                 </p>
               </div>
 
-              <div className="p-4 rounded-xl bg-slate-50/70 border border-slate-200">
-                <p className="text-xs font-medium text-slate-500">Execution Runs</p>
-                <p className="text-2xl font-bold text-emerald-700 tabular-nums mt-2">
+              <div className="p-4 rounded-xl bg-slate-50/70 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800">
+                <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Execution Runs</p>
+                <p className="text-2xl font-bold text-emerald-700 dark:text-emerald-300 tabular-nums mt-2">
                   {cronData.stats?.total_success ?? 0} passed
                 </p>
-                <p className="text-xs text-slate-500 mt-1 tabular-nums">
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 tabular-nums">
                   <span
                     className={
                       (cronData.stats?.total_failed ?? 0) > 0
-                        ? "text-red-600 font-semibold"
-                        : "text-slate-500"
+                        ? "text-red-600 dark:text-red-400 font-semibold"
+                        : "text-slate-500 dark:text-slate-400"
                     }
                   >
                     {cronData.stats?.total_failed ?? 0} failed
@@ -5228,12 +5367,12 @@ export default function App() {
                 </p>
               </div>
 
-              <div className="p-4 rounded-xl bg-slate-50/70 border border-slate-200">
-                <p className="text-xs font-medium text-slate-500">Latest Daily Report</p>
-                <p className="text-2xl font-bold text-amber-600 tabular-nums mt-2">
+              <div className="p-4 rounded-xl bg-slate-50/70 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800">
+                <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Latest Daily Report</p>
+                <p className="text-2xl font-bold text-amber-600 dark:text-amber-400 tabular-nums mt-2">
                   {latestReport ? `${latestReport.low_stock_count} flagged` : "Pending"}
                 </p>
-                <p className="text-xs text-slate-500 mt-1 truncate">
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 truncate">
                   {latestReport
                     ? `${latestReport.total_items} products • ${latestReport.report_date}`
                     : "Trigger daily_inventory_report to generate"}
@@ -5242,18 +5381,18 @@ export default function App() {
             </section>
 
             {/* Scheduled Cron Jobs Table */}
-            <section className="rounded-xl border border-slate-200 bg-white overflow-hidden">
-              <div className="px-5 py-4 bg-slate-50/70 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+              <div className="px-5 py-4 bg-slate-50/70 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h2 className="text-sm font-bold text-slate-900">
+                  <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
                     Scheduled Cron Jobs
                   </h2>
-                  <p className="text-xs text-slate-500 mt-0.5">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                     Manage job execution intervals, monitor schedules, and run tasks on demand.
                   </p>
                 </div>
                 {!isAdmin && (
-                  <span className="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-xs font-medium text-amber-800">
+                  <span className="px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-xs font-medium text-amber-800 dark:text-amber-300">
                     Read-only view (Admin required for controls)
                   </span>
                 )}
@@ -5263,7 +5402,7 @@ export default function App() {
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm border-collapse">
                     <thead>
-                      <tr className="bg-slate-50/50 border-b border-slate-200 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                      <tr className="bg-slate-50/50 dark:bg-slate-800/40 border-b border-slate-200 dark:border-slate-800 text-left text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
                         <th className="px-4 py-3">Job Details</th>
                         <th className="px-4 py-3">Interval</th>
                         <th className="px-4 py-3">Last Execution</th>
@@ -5272,7 +5411,7 @@ export default function App() {
                         {isAdmin && <th className="px-4 py-3 text-right">Controls</th>}
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-200">
+                    <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
                       {cronJobs.map((job) => {
                         const isTogglingThis =
                           cronBusyAction?.jobId === job.id &&
@@ -5283,33 +5422,33 @@ export default function App() {
                         const rowBusy = isTogglingThis || isRunningThis;
 
                         return (
-                          <tr key={job.id} className="hover:bg-slate-50/80 transition-colors">
+                          <tr key={job.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/80 transition-colors">
                             <td className="px-4 py-4 align-top max-w-md">
                               <div className="flex flex-wrap items-center gap-2">
-                                <p className="font-semibold text-slate-900">{job.name}</p>
-                                <code className="px-1.5 py-0.5 rounded bg-slate-100 text-[11px] font-mono text-slate-600">
+                                <p className="font-semibold text-slate-900 dark:text-slate-100">{job.name}</p>
+                                <code className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[11px] font-mono text-slate-600 dark:text-slate-400">
                                   {job.id}
                                 </code>
                               </div>
-                              <p className="text-xs text-slate-600 leading-relaxed mt-1">
+                              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mt-1">
                                 {job.description}
                               </p>
                             </td>
                             <td className="px-4 py-4 align-top whitespace-nowrap">
-                              <span className="inline-block px-2.5 py-1 rounded-md bg-slate-100 border border-slate-200 text-xs font-mono text-slate-700">
+                              <span className="inline-block px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-800 text-xs font-mono text-slate-700 dark:text-slate-300">
                                 {job.interval}
                               </span>
                             </td>
-                            <td className="px-4 py-4 align-top text-xs font-mono text-slate-600 whitespace-nowrap tabular-nums">
+                            <td className="px-4 py-4 align-top text-xs font-mono text-slate-600 dark:text-slate-400 whitespace-nowrap tabular-nums">
                               {job.last_run || (
                                 <span className="text-slate-400 italic font-sans">Not run yet</span>
                               )}
                             </td>
-                            <td className="px-4 py-4 align-top text-xs font-mono text-slate-600 whitespace-nowrap tabular-nums">
+                            <td className="px-4 py-4 align-top text-xs font-mono text-slate-600 dark:text-slate-400 whitespace-nowrap tabular-nums">
                               {job.enabled ? (
                                 job.next_run || "Pending"
                               ) : (
-                                <span className="text-amber-700 font-semibold font-sans">Paused</span>
+                                <span className="text-amber-700 dark:text-amber-300 font-semibold font-sans">Paused</span>
                               )}
                             </td>
                             <td className="px-4 py-4 align-top">
@@ -5327,7 +5466,7 @@ export default function App() {
                                     disabled={rowBusy}
                                     onClick={() => handleToggleCronJob(job.id)}
                                     className={`inline-flex items-center justify-center h-8 min-w-[92px] px-3 rounded-lg text-xs font-semibold border transition cursor-pointer disabled:opacity-50 ${job.enabled
-                                        ? "bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100"
+                                        ? "bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border-amber-300 dark:border-amber-700 hover:bg-amber-100 dark:hover:bg-amber-900/70"
                                         : "bg-blue-600 text-white border-blue-600 hover:bg-blue-700"
                                       }`}
                                   >
@@ -5341,7 +5480,7 @@ export default function App() {
                                     type="button"
                                     disabled={rowBusy}
                                     onClick={() => handleRunCronJobNow(job.id)}
-                                    className="inline-flex items-center justify-center h-8 min-w-[92px] px-3 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition cursor-pointer disabled:opacity-50"
+                                    className="inline-flex items-center justify-center h-8 min-w-[92px] px-3 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800/70 transition cursor-pointer disabled:opacity-50"
                                   >
                                     {isRunningThis ? "Running..." : "Run Now"}
                                   </button>
@@ -5356,7 +5495,7 @@ export default function App() {
                 </div>
               ) : (
                 <div className="py-10 text-center">
-                  <p className="text-sm font-medium text-slate-600">
+                  <p className="text-sm font-medium text-slate-600 dark:text-slate-400">
                     No scheduled jobs registered in APScheduler.
                   </p>
                 </div>
@@ -5366,18 +5505,18 @@ export default function App() {
             {/* Daily Inventory Report + Execution History */}
             <section className="grid grid-cols-1 xl:grid-cols-12 gap-6">
               {/* Latest Daily Inventory Report */}
-              <div className="xl:col-span-5 p-5 rounded-xl border border-slate-200 bg-slate-50/60 flex flex-col">
+              <div className="xl:col-span-5 p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/50 flex flex-col">
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                   <div>
-                    <h2 className="text-sm font-bold text-slate-900">
+                    <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
                       Daily Inventory Report
                     </h2>
-                    <p className="text-xs text-slate-500 mt-0.5">
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                       Automated valuation &amp; stock threshold snapshot
                     </p>
                   </div>
                   {latestReport && (
-                    <span className="px-2.5 py-1 rounded-md bg-white border border-slate-200 text-[11px] font-mono text-slate-600 tabular-nums">
+                    <span className="px-2.5 py-1 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-[11px] font-mono text-slate-600 dark:text-slate-400 tabular-nums">
                       {latestReport.generated_at}
                     </span>
                   )}
@@ -5386,52 +5525,52 @@ export default function App() {
                 {latestReport ? (
                   <div className="space-y-4">
                     <div className="grid grid-cols-2 gap-3">
-                      <div className="p-3.5 rounded-xl bg-white border border-slate-200">
-                        <p className="text-xs text-slate-500">Total Products</p>
-                        <p className="text-xl font-bold text-slate-900 tabular-nums mt-1">
+                      <div className="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                        <p className="text-xs text-slate-500 dark:text-slate-400">Total Products</p>
+                        <p className="text-xl font-bold text-slate-900 dark:text-slate-100 tabular-nums mt-1">
                           {latestReport.total_items}
                         </p>
                       </div>
-                      <div className="p-3.5 rounded-xl bg-white border border-slate-200">
-                        <p className="text-xs text-slate-500">Total Units</p>
-                        <p className="text-xl font-bold text-slate-900 tabular-nums mt-1">
+                      <div className="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                        <p className="text-xs text-slate-500 dark:text-slate-400">Total Units</p>
+                        <p className="text-xl font-bold text-slate-900 dark:text-slate-100 tabular-nums mt-1">
                           {latestReport.total_units}
                         </p>
                       </div>
-                      <div className="p-3.5 rounded-xl bg-white border border-slate-200">
-                        <p className="text-xs text-slate-500">Total Valuation</p>
-                        <p className="text-xl font-bold text-slate-900 tabular-nums mt-1">
+                      <div className="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                        <p className="text-xs text-slate-500 dark:text-slate-400">Total Valuation</p>
+                        <p className="text-xl font-bold text-slate-900 dark:text-slate-100 tabular-nums mt-1">
                           ${Number(latestReport.total_value || 0).toFixed(2)}
                         </p>
                       </div>
-                      <div className="p-3.5 rounded-xl bg-white border border-slate-200">
-                        <p className="text-xs text-slate-500">Low-Stock Items</p>
-                        <p className="text-xl font-bold text-amber-600 tabular-nums mt-1">
+                      <div className="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                        <p className="text-xs text-slate-500 dark:text-slate-400">Low-Stock Items</p>
+                        <p className="text-xl font-bold text-amber-600 dark:text-amber-400 tabular-nums mt-1">
                           {latestReport.low_stock_count}
                         </p>
                       </div>
                     </div>
 
                     {(latestReport.low_stock_items || []).length > 0 ? (
-                      <div className="rounded-xl bg-white border border-amber-200 overflow-hidden">
-                        <div className="px-3.5 py-2.5 bg-amber-50/80 border-b border-amber-200 flex items-center justify-between">
-                          <p className="text-xs font-semibold text-amber-900">
+                      <div className="rounded-xl bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-800 overflow-hidden">
+                        <div className="px-3.5 py-2.5 bg-amber-50/80 dark:bg-amber-950/50 border-b border-amber-200 dark:border-amber-800 flex items-center justify-between">
+                          <p className="text-xs font-semibold text-amber-900 dark:text-amber-200">
                             Flagged Low-Stock Products (&lt; {latestReport.threshold})
                           </p>
-                          <span className="text-[11px] font-bold text-amber-800 tabular-nums">
+                          <span className="text-[11px] font-bold text-amber-800 dark:text-amber-300 tabular-nums">
                             {latestReport.low_stock_items.length} item(s)
                           </span>
                         </div>
-                        <div className="divide-y divide-amber-100 max-h-56 overflow-y-auto">
+                        <div className="divide-y divide-amber-100 dark:divide-amber-900/50 max-h-56 overflow-y-auto">
                           {latestReport.low_stock_items.map((item) => (
                             <div
                               key={item.id}
                               className="px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs"
                             >
-                              <span className="font-medium text-slate-800 truncate">
+                              <span className="font-medium text-slate-800 dark:text-slate-200 truncate">
                                 {item.name}
                               </span>
-                              <span className="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 font-semibold text-amber-800 tabular-nums shrink-0">
+                              <span className="px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 font-semibold text-amber-800 dark:text-amber-300 tabular-nums shrink-0">
                                 {item.quantity} left
                               </span>
                             </div>
@@ -5439,17 +5578,17 @@ export default function App() {
                         </div>
                       </div>
                     ) : (
-                      <div className="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 text-xs text-emerald-800 font-medium">
+                      <div className="p-4 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-xs text-emerald-800 dark:text-emerald-300 font-medium">
                         All inventory items are currently above threshold ({latestReport.threshold}).
                       </div>
                     )}
                   </div>
                 ) : (
-                  <div className="flex-1 flex flex-col items-center justify-center py-10 px-4 rounded-xl border border-dashed border-slate-200 bg-white text-center">
-                    <p className="text-sm font-medium text-slate-600">
+                  <div className="flex-1 flex flex-col items-center justify-center py-10 px-4 rounded-xl border border-dashed border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-center">
+                    <p className="text-sm font-medium text-slate-600 dark:text-slate-400">
                       No daily inventory report generated yet.
                     </p>
-                    <p className="text-xs text-slate-500 mt-1">
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                       Click <strong>Run Now</strong> on Daily Inventory Report above to generate one immediately.
                     </p>
                   </div>
@@ -5457,30 +5596,30 @@ export default function App() {
               </div>
 
               {/* Execution History Logs */}
-              <div className="xl:col-span-7 p-5 rounded-xl border border-slate-200 bg-slate-50/60 flex flex-col">
+              <div className="xl:col-span-7 p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/50 flex flex-col">
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                   <div>
-                    <h2 className="text-sm font-bold text-slate-900">
+                    <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
                       Execution History
                     </h2>
-                    <p className="text-xs text-slate-500 mt-0.5">
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                       Recent scheduled and manual APScheduler runs
                     </p>
                   </div>
                   <div className="flex items-center gap-2 text-xs">
-                    <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold tabular-nums">
+                    <span className="px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 font-semibold tabular-nums">
                       {cronData.stats?.total_success ?? 0} Success
                     </span>
-                    <span className="px-2.5 py-1 rounded-full bg-red-50 text-red-700 border border-red-200 font-semibold tabular-nums">
+                    <span className="px-2.5 py-1 rounded-full bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800 font-semibold tabular-nums">
                       {cronData.stats?.total_failed ?? 0} Failed
                     </span>
                   </div>
                 </div>
 
                 {executionLogs.length > 0 ? (
-                  <div className="overflow-x-auto max-h-[380px] overflow-y-auto rounded-xl border border-slate-200 bg-white">
+                  <div className="overflow-x-auto max-h-[380px] overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
                     <table className="w-full text-xs border-collapse">
-                      <thead className="sticky top-0 bg-slate-50 border-b border-slate-200 text-left text-[11px] font-semibold text-slate-600 uppercase tracking-wider">
+                      <thead className="sticky top-0 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-left text-[11px] font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
                         <tr>
                           <th className="px-3.5 py-2.5">Job</th>
                           <th className="px-3.5 py-2.5">Status</th>
@@ -5488,29 +5627,29 @@ export default function App() {
                           <th className="px-3.5 py-2.5 whitespace-nowrap">Executed At</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100">
+                      <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
                         {executionLogs.map((log) => (
-                          <tr key={log.id} className="hover:bg-slate-50/70">
-                            <td className="px-3.5 py-3 align-top font-semibold text-slate-900 whitespace-nowrap">
+                          <tr key={log.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/70">
+                            <td className="px-3.5 py-3 align-top font-semibold text-slate-900 dark:text-slate-100 whitespace-nowrap">
                               {log.job_name}
                             </td>
                             <td className="px-3.5 py-3 align-top whitespace-nowrap">
                               <div className="flex items-center gap-1.5">
                                 {renderStatusBadge(log.status, log.status)}
-                                <span className="font-mono text-[11px] text-slate-500 tabular-nums">
+                                <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
                                   {log.duration_ms}ms
                                 </span>
                               </div>
                             </td>
-                            <td className="px-3.5 py-3 align-top text-slate-700 leading-relaxed">
+                            <td className="px-3.5 py-3 align-top text-slate-700 dark:text-slate-300 leading-relaxed">
                               <p>{log.summary}</p>
                               {log.error_message && (
-                                <p className="text-red-600 font-mono text-[11px] mt-1 bg-red-50 px-2 py-1 rounded border border-red-200">
+                                <p className="text-red-600 dark:text-red-400 font-mono text-[11px] mt-1 bg-red-50 dark:bg-red-950/50 px-2 py-1 rounded border border-red-200 dark:border-red-800">
                                   {log.error_message}
                                 </p>
                               )}
                             </td>
-                            <td className="px-3.5 py-3 align-top font-mono text-[11px] text-slate-500 whitespace-nowrap tabular-nums">
+                            <td className="px-3.5 py-3 align-top font-mono text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap tabular-nums">
                               {log.executed_at}
                             </td>
                           </tr>
@@ -5519,11 +5658,11 @@ export default function App() {
                     </table>
                   </div>
                 ) : (
-                  <div className="flex-1 flex flex-col items-center justify-center py-10 px-4 rounded-xl border border-dashed border-slate-200 bg-white text-center">
-                    <p className="text-sm font-medium text-slate-600">
+                  <div className="flex-1 flex flex-col items-center justify-center py-10 px-4 rounded-xl border border-dashed border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-center">
+                    <p className="text-sm font-medium text-slate-600 dark:text-slate-400">
                       No executions recorded yet.
                     </p>
-                    <p className="text-xs text-slate-500 mt-1">
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                       Execution logs will appear here automatically every minute or when you click Run Now.
                     </p>
                   </div>
@@ -5631,24 +5770,24 @@ export default function App() {
               <div
                 key={alert.id}
                 className={`p-4 rounded-xl border flex flex-wrap items-center justify-between gap-3 ${alert.is_read
-                    ? "bg-slate-50 border-slate-200 text-slate-600"
-                    : "bg-amber-50/60 border-amber-200 text-slate-900"
+                    ? "bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400"
+                    : "bg-amber-50/60 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800 text-slate-900 dark:text-slate-100"
                   }`}
               >
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span
                       className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${alert.severity === "critical"
-                          ? "bg-red-100 text-red-700"
+                          ? "bg-red-100 dark:bg-red-900/50 text-red-700 dark:text-red-300"
                           : alert.severity === "info"
-                            ? "bg-blue-100 text-blue-700"
-                            : "bg-amber-100 text-amber-800"
+                            ? "bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300"
+                            : "bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300"
                         }`}
                     >
                       {alert.severity}
                     </span>
                     <strong className="text-sm">{alert.item_name}</strong>
-                    <span className="text-xs font-mono text-slate-500">
+                    <span className="text-xs font-mono text-slate-500 dark:text-slate-400">
                       qty: {alert.quantity} (threshold &lt; {alert.threshold})
                     </span>
                   </div>
@@ -5672,7 +5811,7 @@ export default function App() {
             ))}
           </div>
         ) : (
-          <div className="p-10 rounded-xl border border-dashed border-slate-300 bg-slate-50 text-center text-sm text-slate-500">
+          <div className="p-10 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-center text-sm text-slate-500 dark:text-slate-400">
             No low-stock notifications recorded yet. Add or edit an item with quantity below 10 and run the Low-Stock Monitor!
           </div>
         )}
@@ -5700,15 +5839,15 @@ export default function App() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <form
             onSubmit={handleSaveSettings}
-            className="p-5 rounded-xl border border-slate-200 bg-slate-50 space-y-4"
+            className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 space-y-4"
           >
-            <h2 className="text-base font-bold text-slate-900">
+            <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
               Monitoring & Application Settings
             </h2>
             <div>
               <label
                 htmlFor="settings-site-name"
-                className="block text-xs font-semibold text-slate-700 mb-1"
+                className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
               >
                 Workspace Name
               </label>
@@ -5724,7 +5863,7 @@ export default function App() {
             <div>
               <label
                 htmlFor="settings-threshold"
-                className="block text-xs font-semibold text-slate-700 mb-1"
+                className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
               >
                 Low-Stock Alert Threshold
               </label>
@@ -5738,11 +5877,11 @@ export default function App() {
                 onChange={(e) => setSettingsThreshold(e.target.value)}
                 disabled={!isAdmin}
               />
-              <p className="text-[11px] text-slate-500 mt-1">
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
                 Products with quantity below this threshold trigger alerts in Cron Jobs.
               </p>
             </div>
-            <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+            <label className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
               <input
                 type="checkbox"
                 checked={settingsAutoAlerts}
@@ -5757,45 +5896,45 @@ export default function App() {
                 {isSavingSettings ? "Saving..." : "Save Settings"}
               </button>
             ) : (
-              <p className="text-xs text-amber-700">
+              <p className="text-xs text-amber-700 dark:text-amber-300">
                 Only Administrators can modify system settings.
               </p>
             )}
           </form>
 
-          <div className="p-5 rounded-xl border border-slate-200 bg-slate-50 space-y-4">
-            <h2 className="text-base font-bold text-slate-900">
+          <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 space-y-4">
+            <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
               Account & Environment Integration
             </h2>
             {settingsData ? (
               <dl className="space-y-2 text-xs">
-                <div className="flex justify-between p-2.5 rounded-lg bg-white border border-slate-200">
-                  <dt className="font-semibold text-slate-600">Signed In User</dt>
-                  <dd className="text-slate-900 font-semibold">
+                <div className="flex justify-between p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                  <dt className="font-semibold text-slate-600 dark:text-slate-400">Signed In User</dt>
+                  <dd className="text-slate-900 dark:text-slate-100 font-semibold">
                     {settingsData.account?.username} ({settingsData.account?.role})
                   </dd>
                 </div>
-                <div className="flex justify-between p-2.5 rounded-lg bg-white border border-slate-200">
-                  <dt className="font-semibold text-slate-600">JWT Expiration</dt>
-                  <dd className="font-mono text-slate-800">
+                <div className="flex justify-between p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                  <dt className="font-semibold text-slate-600 dark:text-slate-400">JWT Expiration</dt>
+                  <dd className="font-mono text-slate-800 dark:text-slate-200">
                     {settingsData.environment?.jwt_expiration_minutes} minutes
                   </dd>
                 </div>
-                <div className="flex justify-between p-2.5 rounded-lg bg-white border border-slate-200">
-                  <dt className="font-semibold text-slate-600">Notification Service</dt>
-                  <dd className="font-mono text-slate-800">
+                <div className="flex justify-between p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                  <dt className="font-semibold text-slate-600 dark:text-slate-400">Notification Service</dt>
+                  <dd className="font-mono text-slate-800 dark:text-slate-200">
                     {settingsData.environment?.notification_service_url}
                   </dd>
                 </div>
-                <div className="flex justify-between p-2.5 rounded-lg bg-white border border-slate-200">
-                  <dt className="font-semibold text-slate-600">Cron Worker Service</dt>
-                  <dd className="font-mono text-slate-800">
+                <div className="flex justify-between p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                  <dt className="font-semibold text-slate-600 dark:text-slate-400">Cron Worker Service</dt>
+                  <dd className="font-mono text-slate-800 dark:text-slate-200">
                     {settingsData.environment?.cron_service_url}
                   </dd>
                 </div>
-                <div className="flex justify-between p-2.5 rounded-lg bg-white border border-slate-200">
-                  <dt className="font-semibold text-slate-600">Internal Auth</dt>
-                  <dd className="text-slate-700">
+                <div className="flex justify-between p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                  <dt className="font-semibold text-slate-600 dark:text-slate-400">Internal Auth</dt>
+                  <dd className="text-slate-700 dark:text-slate-300">
                     {settingsData.environment?.internal_auth}
                   </dd>
                 </div>
@@ -5805,8 +5944,21 @@ export default function App() {
             )}
           </div>
         </div>
+
+        <div className="mt-6 p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
+              Appearance &amp; Theme Preference
+            </h2>
+            <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
+              Active mode: <strong>{isDarkTheme ? "Dark" : "Light"}</strong>{" "}
+              ({themePreference === "system" ? "follows system preference" : `locked to ${themePreference}`}). Saved per browser preference.
+            </p>
+          </div>
+          {renderThemeSwitcher(false)}
+        </div>
       </>,
-      "Manage system thresholds, account info, and microservice endpoints"
+      "Manage system thresholds, theme preferences, account info, and microservice endpoints"
     );
   }
 
@@ -5817,7 +5969,7 @@ export default function App() {
       "System Dashboard",
       <>
         <div className="flex items-center justify-between gap-2 mb-4">
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-500 dark:text-slate-400">
             Unified overview across Monolith Inventory, Live Chat, Notification Microservice, and APScheduler Cron Jobs.
           </p>
           <button
@@ -5831,46 +5983,46 @@ export default function App() {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-          <div className="gsap-stat p-4 rounded-xl bg-slate-50 border border-slate-200">
-            <p className="text-xs font-medium text-slate-500">Inventory Items</p>
-            <p className="text-2xl font-bold text-slate-900 mt-1">
+          <div className="gsap-stat p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800">
+            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Inventory Items</p>
+            <p className="text-2xl font-bold text-slate-900 dark:text-slate-100 mt-1">
               {summary?.inventory?.total_items ?? totalItems}
             </p>
-            <p className="text-xs text-amber-700 mt-1">
+            <p className="text-xs text-amber-700 dark:text-amber-300 mt-1">
               {summary?.inventory?.low_stock_count ?? 0} low stock (&lt;{" "}
               {summary?.settings?.low_stock_threshold ?? 10})
             </p>
           </div>
-          <div className="gsap-stat p-4 rounded-xl bg-slate-50 border border-slate-200">
-            <p className="text-xs font-medium text-slate-500">Live Chat Rooms</p>
-            <p className="text-2xl font-bold text-slate-900 mt-1">
+          <div className="gsap-stat p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800">
+            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Live Chat Rooms</p>
+            <p className="text-2xl font-bold text-slate-900 dark:text-slate-100 mt-1">
               {summary?.chat?.open_public_rooms ?? 0}
             </p>
-            <p className="text-xs text-slate-500 mt-1">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
               {summary?.chat?.active_ws_rooms ?? 0} active WebSocket room(s)
             </p>
           </div>
-          <div className="gsap-stat p-4 rounded-xl bg-slate-50 border border-slate-200">
-            <p className="text-xs font-medium text-slate-500">Notification Service</p>
+          <div className="gsap-stat p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800">
+            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Notification Service</p>
             <p
-              className={`text-2xl font-bold mt-1 capitalize ${summary?.notification_service?.online ? "text-emerald-700" : "text-red-600"
+              className={`text-2xl font-bold mt-1 capitalize ${summary?.notification_service?.online ? "text-emerald-700 dark:text-emerald-300" : "text-red-600 dark:text-red-400"
                 }`}
             >
               {summary?.notification_service?.status ?? "Checking"}
             </p>
-            <p className="text-xs text-slate-500 mt-1">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
               {summary?.notification_service?.unread_alerts ?? 0} unread alert(s)
             </p>
           </div>
-          <div className="gsap-stat p-4 rounded-xl bg-slate-50 border border-slate-200">
-            <p className="text-xs font-medium text-slate-500">Cron Worker</p>
+          <div className="gsap-stat p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800">
+            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Cron Worker</p>
             <p
-              className={`text-2xl font-bold mt-1 capitalize ${summary?.cron_worker?.online ? "text-emerald-700" : "text-red-600"
+              className={`text-2xl font-bold mt-1 capitalize ${summary?.cron_worker?.online ? "text-emerald-700 dark:text-emerald-300" : "text-red-600 dark:text-red-400"
                 }`}
             >
               {summary?.cron_worker?.status ?? "Checking"}
             </p>
-            <p className="text-xs text-slate-500 mt-1">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
               {summary?.cron_worker?.enabled_jobs ?? 0}/{summary?.cron_worker?.total_jobs ?? 3}{" "}
               jobs active
             </p>
@@ -5878,10 +6030,10 @@ export default function App() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="p-5 rounded-xl border border-slate-200 bg-slate-50 flex flex-col justify-between gap-3">
+          <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 flex flex-col justify-between gap-3">
             <div>
-              <h2 className="text-sm font-bold text-slate-900">1. Monolith Architecture</h2>
-              <p className="text-xs text-slate-600 mt-1">
+              <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">1. Monolith Architecture</h2>
+              <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
                 Inspect how Auth, Inventory CRUD, PDF Extractor, Live Chat, and PostgreSQL operate inside one main application.
               </p>
             </div>
@@ -5894,10 +6046,10 @@ export default function App() {
             </button>
           </div>
 
-          <div className="p-5 rounded-xl border border-slate-200 bg-slate-50 flex flex-col justify-between gap-3">
+          <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 flex flex-col justify-between gap-3">
             <div>
-              <h2 className="text-sm font-bold text-slate-900">2. Microservices Architecture</h2>
-              <p className="text-xs text-slate-600 mt-1">
+              <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">2. Microservices Architecture</h2>
+              <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
                 Monitor the independent FastAPI Notification Microservice (:8001), health checks, and REST request logs.
               </p>
             </div>
@@ -5910,10 +6062,10 @@ export default function App() {
             </button>
           </div>
 
-          <div className="p-5 rounded-xl border border-slate-200 bg-slate-50 flex flex-col justify-between gap-3">
+          <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 flex flex-col justify-between gap-3">
             <div>
-              <h2 className="text-sm font-bold text-slate-900">3. APScheduler Cron Jobs</h2>
-              <p className="text-xs text-slate-600 mt-1">
+              <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">3. APScheduler Cron Jobs</h2>
+              <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
                 Inspect 1-minute low-stock scans, daily inventory valuation reports, execution logs, and Admin job controls.
               </p>
             </div>
@@ -5946,25 +6098,25 @@ export default function App() {
 
       {/* Summary Stat Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
-        <div className="gsap-stat p-4 rounded-xl bg-slate-50 border border-slate-200">
-          <p className="text-xs font-medium text-slate-500">Total Items</p>
-          <p className="text-2xl font-bold text-slate-900 mt-1">{totalItems}</p>
+        <div className="gsap-stat p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800">
+          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Total Items</p>
+          <p className="text-2xl font-bold text-slate-900 dark:text-slate-100 mt-1">{totalItems}</p>
         </div>
-        <div className="gsap-stat p-4 rounded-xl bg-slate-50 border border-slate-200">
-          <p className="text-xs font-medium text-slate-500">Units on Page</p>
-          <p className="text-2xl font-bold text-slate-900 mt-1">{pageUnits}</p>
+        <div className="gsap-stat p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800">
+          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Units on Page</p>
+          <p className="text-2xl font-bold text-slate-900 dark:text-slate-100 mt-1">{pageUnits}</p>
         </div>
-        <div className="gsap-stat p-4 rounded-xl bg-slate-50 border border-slate-200">
-          <p className="text-xs font-medium text-slate-500">Page Value</p>
-          <p className="text-2xl font-bold text-slate-900 mt-1">
+        <div className="gsap-stat p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800">
+          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Page Value</p>
+          <p className="text-2xl font-bold text-slate-900 dark:text-slate-100 mt-1">
             ${pageValue.toFixed(2)}
           </p>
         </div>
-        <div className="gsap-stat p-4 rounded-xl bg-slate-50 border border-slate-200">
-          <p className="text-xs font-medium text-slate-500">
+        <div className="gsap-stat p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800">
+          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
             Low Stock (&lt; 10)
           </p>
-          <p className="text-2xl font-bold text-amber-600 mt-1">
+          <p className="text-2xl font-bold text-amber-600 dark:text-amber-400 mt-1">
             {lowStockCount}
           </p>
         </div>
@@ -5976,7 +6128,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => setError("")}
-            className="text-red-500 hover:text-red-800 font-bold cursor-pointer"
+            className="text-red-500 dark:text-red-400 hover:text-red-800 font-bold cursor-pointer"
             aria-label="Dismiss error"
           >
             ×
@@ -5989,7 +6141,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => setMessage("")}
-            className="text-emerald-600 hover:text-emerald-900 font-bold cursor-pointer"
+            className="text-emerald-600 dark:text-emerald-400 hover:text-emerald-900 font-bold cursor-pointer"
             aria-label="Dismiss message"
           >
             ×
@@ -6001,7 +6153,7 @@ export default function App() {
         <form onSubmit={handleSearch} className="flex flex-wrap items-center gap-2 flex-1 min-w-[260px]">
           <select
             aria-label="Query filter parameter"
-            className="px-2.5 py-2 border border-slate-300 rounded-lg bg-white text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="px-2.5 py-2 border border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
             value={searchField}
             onChange={(e) => setSearchField(e.target.value)}
           >
@@ -6024,7 +6176,7 @@ export default function App() {
                       ? "Filter by quantity (e.g. 15)..."
                       : "Search name or ID (e.g. 1, 3 or Mouse, Hub)..."
             }
-            className="px-3 py-2 border border-slate-300 rounded-lg text-sm text-slate-900 placeholder-slate-400 bg-white w-64 max-w-full focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="px-3 py-2 border border-slate-300 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 bg-white dark:bg-slate-900 w-64 max-w-full focus:outline-none focus:ring-2 focus:ring-blue-500"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -6034,7 +6186,7 @@ export default function App() {
           {search && (
             <button
               type="button"
-              className="px-2 py-1 text-sm text-blue-600 hover:underline cursor-pointer"
+              className="px-2 py-1 text-sm text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
               onClick={handleClearSearch}
             >
               Clear
@@ -6042,11 +6194,11 @@ export default function App() {
           )}
         </form>
 
-        <div className="flex flex-wrap items-center gap-2 text-sm text-slate-600">
+        <div className="flex flex-wrap items-center gap-2 text-sm text-slate-600 dark:text-slate-400">
           <label htmlFor="accept-format">Accept:</label>
           <select
             id="accept-format"
-            className="px-2.5 py-2 border border-slate-300 rounded-lg bg-white text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="px-2.5 py-2 border border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
             value={responseFormat}
             onChange={(e) => handleFormatChange(e.target.value)}
           >
@@ -6056,7 +6208,7 @@ export default function App() {
           <label htmlFor="sort-by">Sort:</label>
           <select
             id="sort-by"
-            className="px-2.5 py-2 border border-slate-300 rounded-lg bg-white text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="px-2.5 py-2 border border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
             value={sortBy}
             onChange={(e) => handleSortChange(e.target.value, sortDir)}
           >
@@ -6067,7 +6219,7 @@ export default function App() {
           </select>
           <select
             aria-label="Sort direction"
-            className="px-2.5 py-2 border border-slate-300 rounded-lg bg-white text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="px-2.5 py-2 border border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
             value={sortDir}
             onChange={(e) => handleSortChange(sortBy, e.target.value)}
           >
@@ -6104,8 +6256,8 @@ export default function App() {
       </div>
 
       {isAdmin && (
-        <div className="flex flex-wrap items-center gap-2 bg-slate-50 border border-slate-200 rounded-lg p-3 mb-4">
-          <span className="text-sm font-medium text-slate-700 mr-1">
+        <div className="flex flex-wrap items-center gap-2 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-lg p-3 mb-4">
+          <span className="text-sm font-medium text-slate-700 dark:text-slate-300 mr-1">
             Bulk Actions ({selectedIds.length} selected):
           </span>
           <button
@@ -6124,7 +6276,7 @@ export default function App() {
                 type="number"
                 min="0"
                 placeholder="New quantity"
-                className="px-2.5 py-1.5 border border-slate-300 rounded-lg w-32 text-xs text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="px-2.5 py-1.5 border border-slate-300 dark:border-slate-700 rounded-lg w-32 text-xs text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 value={bulkQuantity}
                 onChange={(e) => setBulkQuantity(e.target.value)}
               />
@@ -6149,10 +6301,10 @@ export default function App() {
         </div>
       )}
 
-      <div className="overflow-x-auto rounded-lg border border-slate-200">
+      <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
         <table className="w-full border-collapse text-sm">
           <thead>
-            <tr className="bg-slate-50 border-b border-slate-200 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">
+            <tr className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-left text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
               {isAdmin && (
                 <th className="p-3 w-12 text-center">
                   <input
@@ -6167,25 +6319,25 @@ export default function App() {
                 </th>
               )}
               <th
-                className="p-3 cursor-pointer select-none hover:bg-slate-100"
+                className="p-3 cursor-pointer select-none hover:bg-slate-100 dark:hover:bg-slate-800"
                 onClick={() => handleHeaderSort("id")}
               >
                 Item ID{sortIndicator("id")}
               </th>
               <th
-                className="p-3 cursor-pointer select-none hover:bg-slate-100"
+                className="p-3 cursor-pointer select-none hover:bg-slate-100 dark:hover:bg-slate-800"
                 onClick={() => handleHeaderSort("name")}
               >
                 Item Name{sortIndicator("name")}
               </th>
               <th
-                className="p-3 cursor-pointer select-none hover:bg-slate-100"
+                className="p-3 cursor-pointer select-none hover:bg-slate-100 dark:hover:bg-slate-800"
                 onClick={() => handleHeaderSort("price")}
               >
                 Price{sortIndicator("price")}
               </th>
               <th
-                className="p-3 cursor-pointer select-none hover:bg-slate-100"
+                className="p-3 cursor-pointer select-none hover:bg-slate-100 dark:hover:bg-slate-800"
                 onClick={() => handleHeaderSort("quantity")}
               >
                 Quantity{sortIndicator("quantity")}
@@ -6198,7 +6350,7 @@ export default function App() {
               <tr>
                 <td
                   colSpan={isAdmin ? 6 : 5}
-                  className="p-8 text-center text-slate-500"
+                  className="p-8 text-center text-slate-500 dark:text-slate-400"
                 >
                   Loading inventory...
                 </td>
@@ -6208,19 +6360,19 @@ export default function App() {
                 const qty = Number(item.quantity);
                 const stockBadge =
                   qty === 0
-                    ? "bg-red-50 text-red-700 border border-red-200"
+                    ? "bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800"
                     : qty < 10
-                      ? "bg-amber-50 text-amber-700 border border-amber-200"
-                      : "bg-emerald-50 text-emerald-700 border border-emerald-200";
+                      ? "bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800"
+                      : "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800";
                 const stockLabel =
                   qty === 0 ? "Out" : qty < 10 ? "Low" : "In Stock";
 
                 return (
                   <tr
                     key={item.id}
-                    className={`gsap-row border-b border-slate-200 transition-colors ${selectedIds.includes(item.id)
-                      ? "bg-blue-50/60"
-                      : "hover:bg-slate-50"
+                    className={`gsap-row border-b border-slate-200 dark:border-slate-800 transition-colors ${selectedIds.includes(item.id)
+                      ? "bg-blue-50/60 dark:bg-blue-950/40"
+                      : "hover:bg-slate-50 dark:hover:bg-slate-800/70"
                       }`}
                   >
                     {isAdmin && (
@@ -6233,13 +6385,13 @@ export default function App() {
                         />
                       </td>
                     )}
-                    <td className="p-3 font-mono text-xs text-slate-500">
+                    <td className="p-3 font-mono text-xs text-slate-500 dark:text-slate-400">
                       #{item.id}
                     </td>
-                    <td className="p-3 font-medium text-slate-900">
+                    <td className="p-3 font-medium text-slate-900 dark:text-slate-100">
                       {item.name}
                     </td>
-                    <td className="p-3 font-mono text-slate-700">
+                    <td className="p-3 font-mono text-slate-700 dark:text-slate-300">
                       ${Number(item.price).toFixed(2)}
                     </td>
                     <td className="p-3">
@@ -6250,12 +6402,12 @@ export default function App() {
                             onClick={() => handleQuickQuantityStep(item, -1)}
                             disabled={qty === 0}
                             title="Decrease quantity by 1"
-                            className="w-6 h-6 rounded border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-semibold text-xs disabled:opacity-40 cursor-pointer"
+                            className="w-6 h-6 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-xs disabled:opacity-40 cursor-pointer"
                           >
                             -
                           </button>
                         )}
-                        <span className="min-w-[2.5ch] text-center font-medium text-slate-900">
+                        <span className="min-w-[2.5ch] text-center font-medium text-slate-900 dark:text-slate-100">
                           {item.quantity}
                         </span>
                         {isAdmin && (
@@ -6263,7 +6415,7 @@ export default function App() {
                             type="button"
                             onClick={() => handleQuickQuantityStep(item, 1)}
                             title="Increase quantity by 1"
-                            className="w-6 h-6 rounded border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-semibold text-xs cursor-pointer"
+                            className="w-6 h-6 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-xs cursor-pointer"
                           >
                             +
                           </button>
@@ -6306,7 +6458,7 @@ export default function App() {
               <tr>
                 <td
                   colSpan={isAdmin ? 6 : 5}
-                  className="p-8 text-center text-slate-500"
+                  className="p-8 text-center text-slate-500 dark:text-slate-400"
                 >
                   No items found.
                 </td>
@@ -6316,8 +6468,8 @@ export default function App() {
         </table>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 mt-4 pt-3 border-t border-slate-200">
-        <span className="text-sm text-slate-600">
+      <div className="flex flex-wrap items-center justify-between gap-3 mt-4 pt-3 border-t border-slate-200 dark:border-slate-800">
+        <span className="text-sm text-slate-600 dark:text-slate-400">
           Page {page} of {totalPages} ({totalItems} total item
           {totalItems === 1 ? "" : "s"})
         </span>
@@ -6343,32 +6495,32 @@ export default function App() {
 
       {/* Live API Activity Inspector showing real requests used by Dashboard operations */}
       {lastApiLog && (
-        <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4">
+        <div className="mt-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
             <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className="font-semibold text-slate-700">Last API Operation:</span>
-              <span className="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-bold">
+              <span className="font-semibold text-slate-700 dark:text-slate-300">Last API Operation:</span>
+              <span className="px-2 py-0.5 rounded bg-blue-100 dark:bg-blue-900/50 text-blue-800 dark:text-blue-300 font-bold">
                 {lastApiLog.method}
               </span>
-              <code className="text-slate-800 bg-white px-2 py-0.5 rounded border border-slate-200">
+              <code className="text-slate-800 dark:text-slate-200 bg-white dark:bg-slate-900 px-2 py-0.5 rounded border border-slate-200 dark:border-slate-800">
                 {lastApiLog.url}
               </code>
               <span
                 className={`px-2 py-0.5 rounded font-semibold ${lastApiLog.status >= 200 && lastApiLog.status < 300
-                  ? "bg-emerald-100 text-emerald-800"
-                  : "bg-red-100 text-red-800"
+                  ? "bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-300"
+                  : "bg-red-100 dark:bg-red-900/50 text-red-800 dark:text-red-300"
                   }`}
               >
                 HTTP {lastApiLog.status}
               </span>
-              <span className="text-slate-500">
+              <span className="text-slate-500 dark:text-slate-400">
                 Accept: <code>{lastApiLog.requestHeaders?.Accept}</code>
               </span>
             </div>
             <button
               type="button"
               onClick={() => setShowApiLog((prev) => !prev)}
-              className="text-xs font-medium text-blue-600 hover:underline cursor-pointer"
+              className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
             >
               {showApiLog ? "Hide Details" : "Show Details"}
             </button>
@@ -6376,7 +6528,7 @@ export default function App() {
           {showApiLog && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-2">
               <div>
-                <p className="text-[11px] font-semibold uppercase text-slate-500 mb-1">
+                <p className="text-[11px] font-semibold uppercase text-slate-500 dark:text-slate-400 mb-1">
                   Request Headers &amp; Payload
                 </p>
                 <pre className="p-2.5 rounded-lg bg-slate-900 text-slate-100 text-[11px] overflow-x-auto max-h-44">
@@ -6391,7 +6543,7 @@ export default function App() {
                 </pre>
               </div>
               <div>
-                <p className="text-[11px] font-semibold uppercase text-slate-500 mb-1">
+                <p className="text-[11px] font-semibold uppercase text-slate-500 dark:text-slate-400 mb-1">
                   Response Body ({lastApiLog.responseHeaders?.["content-type"] || "json"})
                 </p>
                 <pre className="p-2.5 rounded-lg bg-slate-900 text-slate-100 text-[11px] overflow-x-auto max-h-44">
