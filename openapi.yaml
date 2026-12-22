@@ -1256,7 +1256,7 @@ components:
       type: http
       scheme: bearer
       bearerFormat: JWT
-      description: Send `Authorization: Bearer <jwt_token>` header
+      description: "Send `Authorization: Bearer <jwt_token>` header"
     cookieAuth:
       type: apiKey
       in: cookie
