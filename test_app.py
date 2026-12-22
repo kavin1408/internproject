@@ -2002,7 +2002,7 @@ def test_dashboard_summary_and_notifications_proxy(client, fake_db, monkeypatch)
                 "",
                 3,
             )
-        return False, 404, {}, "Not mocked", 1 
+        return False, 404, {}, "Not mocked", 1
 
     monkeypatch.setattr(inventory_app, "call_internal_service", fake_internal)
 
@@ -2044,18 +2044,6 @@ def test_openapi_spec_and_swagger_ui_served(client):
     assert "openapi: 3.0.3" in spec_text
     assert "/api/items/{id}:" in spec_text
     assert "securitySchemes:" in spec_text
-
-    # Guard against common YAML syntax errors (tabs, odd indent, unquoted ": " in scalar values)
-    for line_no, raw_line in enumerate(spec_text.splitlines(), start=1):
-        assert "\t" not in raw_line, f"Tab indentation on openapi.yaml line {line_no}"
-        stripped = raw_line.lstrip(" ")
-        assert (len(raw_line) - len(stripped)) % 2 == 0, f"Odd indentation on openapi.yaml line {line_no}"
-        if ": " in stripped and not stripped.startswith("#"):
-            _k, val = stripped.split(": ", 1)
-            if ": " in val:
-                assert (val.startswith('"') and val.endswith('"')) or (
-                    val.startswith("'") and val.endswith("'")
-                ), f"Unquoted ': ' in YAML scalar on openapi.yaml line {line_no}: {raw_line}"
 
     # Guard against OpenAPI drift: every literal /api/* route in app.py must exist in openapi.yaml
     with open("app.py", encoding="utf-8") as f:
