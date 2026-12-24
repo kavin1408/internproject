@@ -11,7 +11,6 @@ function getViewFromPath(pathname = window.location.pathname) {
   if (normalized === "/architecture/cron-jobs") return "cron_jobs";
   if (normalized === "/notifications") return "notifications";
   if (normalized === "/settings") return "settings";
-  if (normalized === "/api-docs") return "api_docs";
   if (normalized === "/jwt-tokens") return "jwt_tokens";
   return "dashboard";
 }
@@ -40,34 +39,9 @@ function getPathForView(targetView, roomCode = "") {
   if (targetView === "cron_jobs") return "/architecture/cron-jobs";
   if (targetView === "notifications") return "/notifications";
   if (targetView === "settings") return "/settings";
-  if (targetView === "api_docs") return "/api-docs";
   if (targetView === "jwt_tokens") return "/jwt-tokens";
   return "/";
 }
-
-const API_DOCS_SERVICES = [
-  {
-    id: "monolith",
-    name: "Main Monolith",
-    subtitle: "Inventory, Auth, PDF Extractor, Live Chat & Gateway (app.py)",
-    docsUrl: import.meta.env.VITE_MONOLITH_DOCS_URL || "http://127.0.0.1:5000/docs",
-    port: ":5000",
-  },
-  {
-    id: "notification",
-    name: "Notification Service",
-    subtitle: "FastAPI microservice for low-stock alerts & telemetry",
-    docsUrl: import.meta.env.VITE_NOTIFICATION_DOCS_URL || "http://127.0.0.1:8001/docs",
-    port: ":8001",
-  },
-  {
-    id: "cron",
-    name: "Cron Worker",
-    subtitle: "APScheduler worker for scheduled inventory checks & reports",
-    docsUrl: import.meta.env.VITE_CRON_DOCS_URL || "http://127.0.0.1:8002/docs",
-    port: ":8002",
-  },
-];
 
 function getRoomTokenStorageKey(roomCode) {
   return `inventory_room_token_${String(roomCode || "").trim().toUpperCase()}`;
@@ -215,14 +189,6 @@ export default function App() {
   const [settingsSiteName, setSettingsSiteName] = useState("Inventory & Architecture Hub");
   const [settingsAutoAlerts, setSettingsAutoAlerts] = useState(true);
   const [isSavingSettings, setIsSavingSettings] = useState(false);
-  const [selectedDocsServiceId, setSelectedDocsServiceId] = useState("monolith");
-  const [apiDocsHealth, setApiDocsHealth] = useState({
-    monolith: { online: true, error: "" },
-    notification: { online: true, error: "" },
-    cron: { online: true, error: "" },
-  });
-  const [isCheckingApiDocs, setIsCheckingApiDocs] = useState(false);
-  const [isIframeLoading, setIsIframeLoading] = useState(true);
   const [themePreference, setThemePreference] = useState(() => readStoredThemePreference());
   const [systemPrefersDark, setSystemPrefersDark] = useState(() =>
     typeof window !== "undefined" &&
@@ -553,47 +519,6 @@ export default function App() {
     }
   }
 
-  async function loadApiDocsHealth() {
-    setIsCheckingApiDocs(true);
-    const result = await apiRequest("/api/dashboard/summary");
-    setIsCheckingApiDocs(false);
-
-    if (!result || !result.ok) {
-      const msg =
-        result?.data?.error ||
-        "Main Monolith (:5000) is unavailable. Start app.py and retry.";
-      setApiDocsHealth({
-        monolith: { online: false, error: msg },
-        notification: {
-          online: false,
-          error: "Cannot verify Notification Service while Main Monolith is offline.",
-        },
-        cron: {
-          online: false,
-          error: "Cannot verify Cron Worker while Main Monolith is offline.",
-        },
-      });
-      return;
-    }
-
-    const summary = result.data.data || {};
-    setDashboardSummary(summary);
-    setApiDocsHealth({
-      monolith: { online: true, error: "" },
-      notification: {
-        online: Boolean(summary.notification_service?.online),
-        error:
-          summary.notification_service?.error ||
-          "Notification Service (:8001) is not responding.",
-      },
-      cron: {
-        online: Boolean(summary.cron_worker?.online),
-        error:
-          summary.cron_worker?.error || "Cron Worker (:8002) is not responding.",
-      },
-    });
-  }
-
   async function loadMonolithOverview() {
     setIsLoadingMonolith(true);
     setMonolithError("");
@@ -838,12 +763,6 @@ export default function App() {
       loadSettingsData();
       return;
     }
-    if (nextView === "api_docs") {
-      setView("api_docs");
-      setIsIframeLoading(true);
-      loadApiDocsHealth();
-      return;
-    }
     setView("dashboard");
     loadDashboardSummary();
   }
@@ -888,9 +807,6 @@ export default function App() {
     } else if (routeView === "settings") {
       setView("settings");
       await loadSettingsData();
-    } else if (routeView === "api_docs") {
-      setView("api_docs");
-      await loadApiDocsHealth();
     } else if (routeView === "pdf_extractor") {
       setView("pdf_extractor");
       await loadPdfHistory();
@@ -3521,32 +3437,6 @@ export default function App() {
                     </a>
                   )}
                   <a
-                    href="/api-docs"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      navigateToView("api_docs");
-                    }}
-                    className={navBtnClass(view === "api_docs")}
-                  >
-                    <span className="inline-flex items-center gap-2">
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        className="w-4 h-4 shrink-0"
-                        aria-hidden="true"
-                      >
-                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                        <polyline points="14 2 14 8 20 8" />
-                        <path d="M9 15l2 2 4-4" />
-                      </svg>
-                      <span>API Docs</span>
-                    </span>
-                  </a>
-                  <a
                     href="/api-tester"
                     className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100 transition"
                   >
@@ -6069,151 +5959,6 @@ export default function App() {
         </div>
       </>,
       "Manage system thresholds, theme preferences, account info, and microservice endpoints"
-    );
-  }
-
-  // API Documentation Viewer (/api-docs)
-  if (view === "api_docs") {
-    const activeService =
-      API_DOCS_SERVICES.find((svc) => svc.id === selectedDocsServiceId) ||
-      API_DOCS_SERVICES[0];
-    const activeHealth = apiDocsHealth[activeService.id] || {
-      online: false,
-      error: "Service status unknown.",
-    };
-
-    return renderWorkspaceShell(
-      "API Documentation",
-      <>
-        {/* Service Selector Toolbar */}
-        <section className="p-4 sm:p-5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 mb-5">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-            <div className="flex-1 min-w-0">
-              <label
-                htmlFor="api-docs-service-select"
-                className="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5"
-              >
-                Select Backend Service
-              </label>
-              <div className="flex flex-wrap items-center gap-3">
-                <select
-                  id="api-docs-service-select"
-                  value={activeService.id}
-                  onChange={(e) => {
-                    setSelectedDocsServiceId(e.target.value);
-                    setIsIframeLoading(true);
-                    loadApiDocsHealth();
-                  }}
-                  className="w-full sm:w-72 px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-medium text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
-                >
-                  {API_DOCS_SERVICES.map((svc) => (
-                    <option key={svc.id} value={svc.id}>
-                      {svc.name} ({svc.port})
-                    </option>
-                  ))}
-                </select>
-
-                <code className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-mono text-slate-700 dark:text-slate-300 break-all">
-                  {activeService.docsUrl}
-                </code>
-              </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-2">
-                {activeService.subtitle}
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-              <button
-                type="button"
-                onClick={() => {
-                  setIsIframeLoading(true);
-                  loadApiDocsHealth();
-                }}
-                disabled={isCheckingApiDocs}
-                className={btnSecondary}
-              >
-                {isCheckingApiDocs ? "Checking..." : "Refresh Status"}
-              </button>
-              <a
-                href={activeService.docsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`${btnPrimary} inline-flex items-center gap-1.5`}
-              >
-                <span>Open in New Tab</span>
-                <span aria-hidden="true">↗</span>
-              </a>
-            </div>
-          </div>
-        </section>
-
-        {/* Swagger UI Container or Service Unavailable Error */}
-        {!activeHealth.online ? (
-          <div className="p-6 rounded-xl border border-red-200 dark:border-red-800 bg-red-50/80 dark:bg-red-950/50 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-sm font-bold text-red-900 dark:text-red-200">
-                {activeService.name} ({activeService.docsUrl}) is currently unavailable
-              </h2>
-              {renderStatusBadge("offline", "Offline")}
-            </div>
-            <p className="text-xs text-red-800 dark:text-red-300 leading-relaxed">
-              Unable to load Swagger UI because the backend service did not respond to health checks:{" "}
-              <code className="px-1.5 py-0.5 rounded bg-white/80 dark:bg-slate-900/70">
-                {activeHealth.error}
-              </code>
-            </p>
-            <div className="flex flex-wrap gap-2 pt-1">
-              <button
-                type="button"
-                onClick={loadApiDocsHealth}
-                disabled={isCheckingApiDocs}
-                className="px-3.5 py-2 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 text-red-700 dark:text-red-300 border border-red-300 dark:border-red-700 hover:bg-red-50 dark:hover:bg-red-950/70 transition cursor-pointer"
-              >
-                {isCheckingApiDocs ? "Retrying..." : "Retry Connection"}
-              </button>
-              <a
-                href={activeService.docsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={btnSecondary}
-              >
-                Try Direct Link ↗
-              </a>
-            </div>
-          </div>
-        ) : (
-          <div className="space-y-3">
-            <div className="px-4 py-2.5 rounded-xl bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 text-xs text-blue-900 dark:text-blue-200 flex flex-wrap items-center justify-between gap-2">
-              <span>
-                <strong>Tip:</strong> Embedded Swagger UI executes live requests against{" "}
-                <code>{activeService.docsUrl}</code>. Use <strong>Authorize</strong> or{" "}
-                <code>POST /api/login</code> (Monolith) / <code>X-Internal-Service-Key</code>{" "}
-                (Microservices) for protected endpoints.
-              </span>
-              {isIframeLoading && (
-                <span className="font-medium text-blue-700 dark:text-blue-300">
-                  Loading Swagger UI...
-                </span>
-              )}
-            </div>
-
-            <div className="relative rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-white">
-              <iframe
-                key={activeService.docsUrl}
-                src={activeService.docsUrl}
-                title={`${activeService.name} Swagger UI`}
-                onLoad={() => setIsIframeLoading(false)}
-                className="w-full h-[760px] border-0 bg-white"
-              />
-            </div>
-          </div>
-        )}
-      </>,
-      "Interactive OpenAPI & Swagger UI documentation across Main Monolith, Notification Service, and Cron Worker",
-      renderStatusBadge(
-        activeHealth.online ? "online" : "offline",
-        `${activeService.name}: ${activeHealth.online ? "Online" : "Offline"}`
-      )
     );
   }
 
